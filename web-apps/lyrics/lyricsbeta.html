@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>歌词写作工具~3xgVCPhelper · V1.4 Developer Beta</title>
+    <title>歌词写作工具~3xgVCPhelper · V1.6 Developer Beta</title>
     <style>
         /* ========== 全局重置 ========== */
         * {
@@ -232,9 +232,11 @@
             letter-spacing: 0.5px;
             text-transform: uppercase;
         }
-        .field-group input {
+        .field-group input,
+        .field-group select {
             font-family: var(--font);
             font-size: 14px;
+            line-height: 1.4;   /* 显式行高：让 input 与 select 的高度在所有断点下一致 */
             padding: 5px 12px;
             border: 1.5px solid var(--border);
             border-radius: var(--radius-sm);
@@ -245,7 +247,8 @@
             outline: none;
             min-height: 36px;
         }
-        .field-group input:focus {
+        .field-group input:focus,
+        .field-group select:focus {
             border-color: var(--accent-hover);
             background: #1f1f21;
             box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.10);
@@ -253,6 +256,19 @@
         .field-group input::placeholder {
             color: var(--text-muted);
             font-weight: 400;
+        }
+        /* 全曲调号 / 拍号：与应用其它下拉一致的克制样式（自绘箭头） */
+        .field-group select {
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            padding-right: 30px;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8a90' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 11px center;
+        }
+        .field-group select:hover {
+            border-color: #3a3a40;
         }
 
         /* ========== 歌词段落区域 ========== */
@@ -616,6 +632,10 @@
         .zg-config-chip.fixed {
             color: var(--accent-hover);
             border-color: var(--accent);
+        }
+        .zg-config-chip.over {
+            color: #f59e0b;
+            border-color: rgba(245, 158, 11, 0.65);
         }
         .zg-cells {
             display: flex;
@@ -1452,7 +1472,7 @@
             }
 
             .song-info {
-                grid-template-columns: 2fr 1fr 1fr;
+                grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
                 gap: 12px 20px;
                 margin-right: calc(var(--inspiration-toggle-width) + 8px);
                 padding: 2px 0 4px 0;
@@ -1464,10 +1484,14 @@
                 margin-right: calc(var(--inspiration-width) + 8px);
             }
 
-            .field-group input {
+            .field-group input,
+            .field-group select {
                 font-size: 16px;
                 padding: 6px 14px;
                 min-height: auto;
+            }
+            .field-group select {
+                padding-right: 32px;
             }
             .field-group label {
                 font-size: 12px;
@@ -1747,10 +1771,14 @@
                 min-height: 24px;
                 padding: 2px 6px;
             }
-            .field-group input {
+            .field-group input,
+            .field-group select {
                 font-size: 14px;
                 padding: 5px 12px;
                 min-height: 34px;
+            }
+            .field-group select {
+                padding-right: 28px;
             }
             .footer {
                 font-size: 13px;
@@ -1762,6 +1790,7 @@
                 font-size: 12px;
             }
             .song-info {
+                grid-template-columns: 1fr 1fr 1fr 1fr;
                 gap: 10px 16px;
             }
             .inspiration-toggle-desktop {
@@ -1897,10 +1926,14 @@
             .song-info .field-group:first-child {
                 grid-column: 1 / -1;
             }
-            .field-group input {
+            .field-group input,
+            .field-group select {
                 font-size: 12px;
                 padding: 4px 10px;
                 min-height: 30px;
+            }
+            .field-group select {
+                padding-right: 26px;
             }
             .field-group label {
                 font-size: 9px;
@@ -2135,10 +2168,14 @@
                 min-height: 18px;
                 padding: 1px 3px;
             }
-            .field-group input {
+            .field-group input,
+            .field-group select {
                 font-size: 11px;
                 padding: 3px 8px;
                 min-height: 26px;
+            }
+            .field-group select {
+                padding-right: 24px;
             }
             .section-header .header-left span {
                 font-size: 11px;
@@ -2197,7 +2234,7 @@
             }
         }
 
-        /* ========== 多人在线协作 (v1.3 beta) ========== */
+        /* ========== 多人在线协作 (v1.5 beta) ========== */
         .collab-modal {
             max-width: 560px;
             overflow-y: auto;
@@ -2319,7 +2356,7 @@
             letter-spacing: 2px;
         }
 
-        /* ========== 协作房间状态栏 (v1.3) ========== */
+        /* ========== 协作房间状态栏 (v1.5) ========== */
         .collab-bar {
             flex-shrink: 0;
             display: flex;
@@ -2713,6 +2750,574 @@
                 transform: translateY(0);
             }
         }
+        /* ========== 简谱词曲同步（V1.5 引入 · V1.6 增强） ========== */
+        .section-toolbar .btn-jianpu.active {
+            background: var(--accent-light);
+            border-color: var(--accent);
+            color: var(--accent-hover);
+        }
+        .jp-editor {
+            position: relative;   /* 时值弹窗以本容器为定位上下文 */
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 12px 14px 14px 14px;
+            background: rgba(0, 0, 0, 0.06);
+        }
+        .jp-row {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            /* V1.6.2：上方留出角标/删除键/连音括线的位置。
+               这两枚小按钮用 top:-3px 贴出格子外，而 .jp-row 有 overflow-y:hidden ——
+               不留内边距就会被裁掉（顺带修掉时值角标顶部被切的老问题）。 */
+            padding-top: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+            /* V1.5.1：整行只用一个横向滚动容器 —— 音符行 / 歌词行 / 溢出区一起滚。
+               三个独立滚动容器一旦各自滚动，音符列与歌词列就会错位。 */
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        .jp-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .jp-notes,
+        .jp-lyrics,
+        .jp-lyric-over {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: flex-end;
+            min-width: max-content;   /* 由内容撑开，超出宽度交给 .jp-row 统一滚动 */
+            overflow: visible;
+        }
+        .jp-row::-webkit-scrollbar {
+            height: 4px;
+        }
+        /* ===== 音符格：按实际简谱外观渲染（V1.6.2）=====
+           谱面 = 数字 + 高低八度点 + 时值下划线；编辑框退居为一层透明的可点区域。
+           每个格子用固定行高（上八度 / 数字 / 时值下划线 / 下八度），
+           这样同一行里不论有没有八度点，数字都落在同一条基线上 —— 谱面才整齐。 */
+        .jp-note {
+            position: relative;
+            width: 40px;
+            flex: 0 0 40px;
+            height: 56px;
+            color: var(--text-primary);
+        }
+        .jp-note.jp-is-hold {
+            color: var(--text-secondary);
+        }
+        .jp-glyph {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            grid-template-rows: 11px 26px 8px 11px;   /* 上八度点 / 数字 / 时值下划线 / 下八度点 */
+            align-items: center;
+            justify-items: center;
+            pointer-events: none;
+            user-select: none;
+        }
+        .jp-g-top {
+            grid-row: 1;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .jp-g-obot {
+            grid-row: 4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5px;
+        }
+        .jp-g-oct {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5px;
+        }
+        .jp-g-oct i,
+        .jp-g-obot i {
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+        .jp-g-body {
+            grid-row: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .jp-g-digit {
+            font-family: Georgia, "Times New Roman", "Songti SC", "SimSun", serif;
+            font-size: 20px;
+            line-height: 1;
+        }
+        .jp-g-dot {
+            width: 3px;
+            height: 3px;
+            margin-left: 2px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+        .jp-g-uline {
+            grid-row: 3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5px;
+        }
+        .jp-g-uline i {
+            width: 22px;
+            height: 1.5px;
+            border-radius: 1px;
+            background: currentColor;
+        }
+        .jp-g-hold {
+            grid-row: 2;
+            width: 18px;
+            height: 2px;
+            border-radius: 1px;
+            background: currentColor;
+        }
+        .jp-g-bar {
+            grid-row: 1 / 5;
+            align-self: stretch;
+            justify-self: center;
+            width: 1.5px;
+            background: var(--text-secondary);
+        }
+        .jp-g-empty {
+            grid-row: 2;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+        }
+        /* 连音：数字上方一个小数字（与上八度点并排，不额外占行高） */
+        .jp-g-tup {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            line-height: 1;
+            color: currentColor;
+            pointer-events: none;
+        }
+        /* 编辑层：铺满整格的可点区域。未聚焦时文字透明，只呈现谱面字形 */
+        .jp-note-input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 15px;
+            color: transparent;
+            caret-color: transparent;
+            background: transparent;
+            border: 0;
+            border-radius: 5px;
+            outline: none;
+            transition: background 0.15s, box-shadow 0.15s;
+        }
+        .jp-note-input::placeholder {
+            color: transparent;
+        }
+        /* 聚焦即露出原始记号（所见即所得）；同时隐藏字形，避免与记号文字叠在一起 */
+        .jp-note:focus-within .jp-note-input {
+            color: var(--text-primary);
+            caret-color: var(--accent-hover);
+            font-size: 11px;
+            background: rgba(37, 99, 235, 0.18);
+            box-shadow: 0 0 0 1px var(--accent) inset;
+        }
+        .jp-note:focus-within .jp-glyph {
+            visibility: hidden;
+        }
+        .jp-note-input:disabled {
+            cursor: default;
+        }
+        .jp-note.jp-locked .jp-glyph {
+            opacity: 0.6;
+        }
+        /* 非法记号：隐藏字形，直接把原始记号标红显示出来（是哪一格写错了要看得见） */
+        .jp-note.jp-invalid .jp-glyph {
+            display: none;
+        }
+        .jp-note.jp-invalid .jp-note-input,
+        .jp-note.jp-invalid:focus-within .jp-note-input {
+            color: #fca5a5;
+            caret-color: #fca5a5;
+            font-size: 13px;
+            background: rgba(239, 68, 68, 0.10);
+            box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.55) inset;
+        }
+        .jp-lyric-cell,
+        .jp-lyric-gap {
+            width: 40px;
+            flex: 0 0 40px;
+            height: 30px;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 16px;
+            line-height: 28px;
+            color: var(--text-primary);
+            background: transparent;
+            border: 1px solid transparent;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+            border-radius: 3px;
+            outline: none;
+            caret-color: var(--accent-hover);
+        }
+        .jp-lyric-cell::placeholder {
+            color: rgba(255, 255, 255, 0.14);
+        }
+        .jp-lyric-cell:focus {
+            border-color: var(--accent-hover);
+            background: rgba(37, 99, 235, 0.10);
+        }
+        .jp-lyric-cell.has-val {
+            border-bottom-color: rgba(255, 255, 255, 0.24);
+        }
+        .jp-lyric-cell:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+        .jp-lyric-over {
+            margin-top: 2px;
+            padding: 2px 4px;
+            border-left: 2px solid #f59e0b;
+            background: rgba(245, 158, 11, 0.07);
+        }
+        .jp-lyric-extra {
+            border-bottom-color: rgba(245, 158, 11, 0.55);
+        }
+        .jp-row-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 3px;
+        }
+        .jp-count {
+            margin-right: auto;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        .jp-count.jp-mismatch {
+            color: #f59e0b;
+        }
+        /* ===== 简谱增强：拍号/调号头部 ===== */
+        .jp-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 2px 2px 10px 2px;
+            border-bottom: 1px solid var(--border);
+        }
+        .jp-header .jp-sig {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-secondary);
+            letter-spacing: 0.3px;
+            padding: 2px 8px;
+            border: 1px dashed var(--border);
+            border-radius: 4px;
+            cursor: default;
+            white-space: nowrap;
+        }
+        /* 「全曲」前缀：提示这是全曲统一的调号/拍号，改它请到页面顶部「歌曲信息」 */
+        .jp-header .jp-sig::before {
+            content: '全曲 ';
+            color: var(--text-muted);
+            font-family: var(--font);
+            font-size: 10px;
+            letter-spacing: 0.5px;
+        }
+        .jp-header .jp-hint {
+            margin-left: auto;
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+        /* ===== 简谱增强：音符时值角标 + 删除键 ===== */
+        .jp-dur-badge {
+            position: absolute;
+            right: -1px;
+            top: -3px;
+            min-width: 13px;
+            height: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 3px;
+            font-family: var(--font-mono);
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--text-muted);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            cursor: pointer;
+            user-select: none;
+            transition: var(--transition);
+        }
+        .jp-dur-badge:hover,
+        .jp-dur-badge.active {
+            color: var(--accent-hover);
+            border-color: var(--accent);
+        }
+        .jp-note.jp-is-bar .jp-dur-badge,
+        .jp-note.jp-invalid .jp-dur-badge {
+            display: none;
+        }
+        /* 删除键（左上角，与时值角标左右对称）：默认淡出，悬停/聚焦该格时显现；
+           触屏没有 hover，就在无 hover 能力的设备上常显半透明，保证可点得到 */
+        .jp-del-note {
+            position: absolute;
+            left: -1px;
+            top: -3px;
+            width: 13px;
+            height: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            font-family: var(--font-mono);
+            font-size: 9px;
+            line-height: 1;
+            color: var(--text-muted);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            cursor: pointer;
+            user-select: none;
+            opacity: 0;
+            transition: var(--transition);
+        }
+        .jp-note:hover .jp-del-note,
+        .jp-note:focus-within .jp-del-note {
+            opacity: 1;
+        }
+        .jp-del-note:hover {
+            color: #fff;
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+        .jp-del-note:disabled {
+            display: none;
+        }
+        @media (hover: none) {
+            .jp-del-note { opacity: 0.55; }
+        }
+        /* ===== 简谱增强：小节线状态 + 延音线 ===== */
+        .jp-bar-dot {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--text-muted);
+        }
+        .jp-bar-dot.ok { background: #22c55e; }
+        .jp-bar-dot.under { background: #f59e0b; }
+        .jp-bar-dot.over { background: #ef4444; }
+        .jp-tie-arc {
+            position: absolute;
+            top: 6px;
+            left: 0;
+            width: 100%;
+            height: 11px;
+            overflow: visible;
+            pointer-events: none;
+        }
+        .jp-tie-arc path {
+            fill: none;
+            stroke: var(--accent-hover);
+            stroke-width: 1.4;
+        }
+        /* ===== 简谱增强：行内小节汇总 ===== */
+        .jp-measure-sum {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-right: 2px;
+        }
+        .jp-measure-sum .ok { color: #22c55e; }
+        .jp-measure-sum .under { color: #f59e0b; }
+        .jp-measure-sum .over { color: #ef4444; }
+        /* ===== 简谱增强：时值设置弹窗 ===== */
+        .jp-popover {
+            position: absolute;
+            z-index: 60;
+            width: 276px;
+            max-width: calc(100vw - 24px);
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+        .jp-pop-title {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .jp-pop-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        .jp-pop-row .jp-pop-label {
+            width: 28px;
+            flex: 0 0 28px;
+            color: var(--text-muted);
+        }
+        .jp-val-grid {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .jp-val-btn,
+        .jp-mod-btn {
+            min-width: 30px;
+            height: 26px;
+            padding: 0 7px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-family: var(--font-mono);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .jp-val-btn:hover,
+        .jp-mod-btn:hover {
+            border-color: var(--accent-hover);
+            color: var(--text-primary);
+        }
+        .jp-val-btn.active,
+        .jp-mod-btn.active {
+            background: var(--accent-light);
+            border-color: var(--accent);
+            color: var(--accent-hover);
+        }
+        .jp-pop-preview {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border);
+        }
+        /* 预览用的音符：与谱面同一套字形（.jp-glyph），所以弹窗里看到的就是写进去的样子 */
+        .jp-pop-note {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 46px;
+            height: 58px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--surface);
+            color: var(--text-primary);
+        }
+        .jp-pop-note .jp-glyph {
+            position: static;
+            width: 40px;
+            height: 56px;
+        }
+        .jp-pop-beats {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+        }
+        .jp-pop-done {
+            align-self: flex-end;
+            font-size: 12px;
+            padding: 5px 14px;
+            border-radius: 4px;
+            border: 1px solid var(--accent);
+            background: var(--accent-light);
+            color: var(--accent-hover);
+            cursor: pointer;
+        }
+        .jp-pop-done:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+        @media (max-width: 559px) {
+            .jp-note,
+            .jp-lyric-cell,
+            .jp-lyric-gap {
+                width: 32px;
+                flex-basis: 32px;
+            }
+            .jp-glyph {
+                grid-template-rows: 10px 24px 8px 10px;
+            }
+            .jp-note {
+                height: 52px;
+            }
+            .jp-g-digit {
+                font-size: 18px;
+            }
+            .jp-g-uline i {
+                width: 18px;
+            }
+            .jp-g-hold {
+                width: 15px;
+            }
+            .jp-note:focus-within .jp-note-input {
+                font-size: 10px;
+            }
+            .jp-lyric-cell {
+                font-size: 13px;
+            }
+            .jp-editor {
+                padding: 8px 8px 10px 8px;
+            }
+        }
+        @media (max-width: 399px) {
+            .jp-note,
+            .jp-lyric-cell,
+            .jp-lyric-gap {
+                width: 28px;
+                flex-basis: 28px;
+            }
+            .jp-glyph {
+                grid-template-rows: 9px 22px 7px 9px;
+            }
+            .jp-note {
+                height: 47px;
+            }
+            .jp-g-digit {
+                font-size: 16px;
+            }
+            .jp-g-uline i {
+                width: 15px;
+            }
+            .jp-g-hold {
+                width: 13px;
+            }
+            .jp-note:focus-within .jp-note-input {
+                font-size: 9px;
+            }
+            .jp-lyric-cell {
+                font-size: 12px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -2725,11 +3330,12 @@
             <div class="logo">
                 <span class="accent-block">词</span>
                 歌词写作工具
-                <span style="font-size:11px;letter-spacing:0.2px;color:#fff;">V1.4 Developer Beta</span>
+                <span style="font-size:11px;letter-spacing:0.2px;color:#fff;">V1.6 Developer Beta</span>
             </div>
             <div class="header-actions">
-                <button class="btn btn-sm btn-file" id="importBtn" title="从 .txt 文件导入歌词">导入</button>
-                <button class="btn btn-sm btn-file" id="exportBtn" title="导出为 .txt 文件">导出</button>
+                <button class="btn btn-sm btn-file" id="importBtn" title="从 .txt / .json 文件导入歌词（.json 保留文本/字格/简谱全部数据）">导入</button>
+                <button class="btn btn-sm btn-file" id="exportBtn" title="导出为 .txt 文件（含简谱行与字格标注）">导出</button>
+                <button class="btn btn-sm btn-file" id="exportJsonBtn" title="导出为 .json 文件（文本/字格/简谱三种模式无损保存）">导出JSON</button>
                 <span class="btn-divider"></span>
                 <button class="btn btn-sm btn-clip" id="importTextBtn" title="从剪贴板粘贴歌词文本">导入文本</button>
                 <button class="btn btn-sm btn-clip" id="exportTextBtn" title="复制歌词文本到剪贴板">导出文本</button>
@@ -2739,7 +3345,7 @@
                 <button class="btn btn-sm btn-file" id="saveLocalBtn" title="保存歌词到本地">保存</button>
                 <button class="btn btn-sm btn-file" id="openLocalBtn" title="打开本地已保存的歌词">打开</button>
                 <span class="btn-divider"></span>
-                <button class="btn btn-sm" id="collabBtn" title="多人在线协作 (v1.3 beta)">协作</button>
+                <button class="btn btn-sm" id="collabBtn" title="多人在线协作 (v1.5 beta)">协作</button>
             </div>
         </header>
 
@@ -2798,7 +3404,7 @@
                         <div class="collab-row">
                             <button class="btn btn-file" id="sbFastCreateBtn">创建房间</button>
                             <div class="collab-join">
-                                <input type="text" id="sbFastCodeInput" placeholder="6位房间码" maxlength="6" autocomplete="off" />
+                                <input type="text" id="sbFastCodeInput" placeholder="8位房间码" maxlength="8" autocomplete="off" />
                                 <button class="btn btn-clip" id="sbFastJoinBtn">加入</button>
                             </div>
                         </div>
@@ -2871,6 +3477,14 @@
                 <label for="songComposer">作曲</label>
                 <input type="text" id="songComposer" placeholder="作曲人" autocomplete="off" />
             </div>
+            <div class="field-group">
+                <label for="songKey">调号</label>
+                <select id="songKey" title="全曲调号（1 = ?）：作用于所有简谱段落"></select>
+            </div>
+            <div class="field-group">
+                <label for="songTime">拍号</label>
+                <select id="songTime" title="全曲拍号：决定每小节应有的拍数（四分音符 = 1 拍）"></select>
+            </div>
         </section>
 
         <!-- 歌词段落区域 -->
@@ -2905,7 +3519,7 @@
         </footer>
 
         <!-- 隐藏的文件输入 -->
-        <input type="file" id="fileInput" class="file-input-hidden" accept=".txt" />
+        <input type="file" id="fileInput" class="file-input-hidden" accept=".txt,.json" />
 
         <!-- ================================================================
              清空确认对话框
@@ -2913,7 +3527,7 @@
         <div class="modal-overlay" id="clearModal">
             <div class="modal-box">
                 <div class="modal-title">清空所有内容？</div>
-                <div class="modal-subtitle">此操作将删除所有歌词、标题、作者信息以及灵感笔记，且无法撤销。你确定吗？</div>
+                <div class="modal-subtitle">此操作将删除所有歌词、标题、作者信息、全曲调号拍号以及灵感笔记，且无法撤销。你确定吗？</div>
                 <div class="modal-actions">
                     <button class="btn" id="modalCancel">取消</button>
                     <button class="btn btn-danger" id="modalConfirm">确认清空</button>
@@ -2935,6 +3549,10 @@
                     <span class="code">[前奏]</span> <span class="code">[主歌]</span> <span class="code">[副歌]</span> <span class="code">[尾奏]</span> <span class="code">[桥段]</span> 标记各段落
                     <br />
                     <strong>--- 灵感笔记 ---</strong> 后的内容将导入灵感面板
+                    <br />
+                    <span class="code">♪ 1 2 3'</span> 简谱行 · <span class="code">〈简谱 1=C 4/4〉</span> 全曲调号/拍号 · <span class="code">〈字格 6字·3-3〉</span> 字格行（可完整往返）
+                    <br />
+                    <span class="code">♪ 1:2 2_ 3. 5:8t3</span> 时值：<span class="code">:1</span> 全 <span class="code">:2</span> 二分 <span class="code">:</span>… <span class="code">_</span> 八分 <span class="code">.</span> 附点 <span class="code">t3</span> 三连音
                     <br />
                     <span style="font-size:12px;color:var(--text-muted);">提示：按 Ctrl+Enter (⌘+Enter) 快速确认</span>
                 </div>
@@ -2970,11 +3588,11 @@
         </div>
 
         <!-- ================================================================
-             多人在线协作 (v1.3 beta)
+             多人在线协作 (v1.5 beta)
              ================================================================ -->
         <div class="modal-overlay" id="collabModal">
             <div class="modal-box collab-modal">
-                <div class="modal-title">多人在线协作 <span style="font-size:12px;color:var(--text-muted);">v1.3 beta</span></div>
+                <div class="modal-title">多人在线协作 <span style="font-size:12px;color:var(--text-muted);">v1.5 beta</span></div>
                 <div class="modal-subtitle">
                     房主创建房间，其他人凭房间码加入。所有内容保存在<strong>房主的电脑</strong>上。
                 </div>
@@ -2996,7 +3614,7 @@
                     <div class="collab-row">
                         <button class="btn btn-file" id="fastCreateBtn">创建房间</button>
                         <div class="collab-join">
-                            <input type="text" id="fastCodeInput" placeholder="6位房间码" maxlength="6" autocomplete="off" />
+                            <input type="text" id="fastCodeInput" placeholder="8位房间码" maxlength="8" autocomplete="off" />
                             <button class="btn btn-clip" id="fastJoinBtn">加入</button>
                         </div>
                     </div>
@@ -3119,6 +3737,8 @@
                 title: '',
                 lyricist: '',
                 composer: '',
+                key: 'C',      // V1.6.1：全曲调号（原为每段 jianpu.key，现与标题同级）
+                time: '4/4',   // V1.6.1：全曲拍号（原为每段 jianpu.time，现与标题同级）
                 sections: [],
                 inspiration: '',
             };
@@ -3135,6 +3755,8 @@
             const titleEl = document.getElementById('songTitle');
             const lyricistEl = document.getElementById('songLyricist');
             const composerEl = document.getElementById('songComposer');
+            const songKeyEl = document.getElementById('songKey');       // v1.6.1：全曲调号
+            const songTimeEl = document.getElementById('songTime');     // v1.6.1：全曲拍号
             const container = document.getElementById('sectionsContainer');
             const sectionCountEl = document.getElementById('sectionCount');
             const lineCountEl = document.getElementById('lineCount');
@@ -3237,7 +3859,9 @@
             // ================================================================
 
             function parseLyricsText(text) {
-                const lines = text.split('\n');
+                // V1.5.2：Windows 记事本另存的 .txt 是 CRLF，直接 split('\n') 会把 \r 一路带进正文、
+                // 字格字号与后续导出。统一先归一化行尾（含孤立的 \r）。
+                const lines = String(text == null ? '' : text).replace(/\r\n?/g, '\n').split('\n');
                 let title = '',
                     lyricist = '',
                     composer = '';
@@ -3247,6 +3871,9 @@
                 let isInSection = false;
                 let inspiration = '';
                 let isInspirationMode = false;
+                let currentGrid = null;      // V1.5：来自 〈字格 …〉 标注
+                let currentJianpu = null;    // V1.5：来自 ♪ 简谱行
+                let pendingNotes = null;     // V1.5：等待下一行歌词的音符
 
                 const sectionRegex = /^\[(前奏|主歌|副歌|尾奏|桥段)\]\s*$/;
                 const typeMap = {
@@ -3257,26 +3884,164 @@
                     '桥段': 'bridge',
                 };
                 const inspirationMarker = /^---\s*灵感笔记\s*---\s*$/;
+                const gridAnnotation = /^〈\s*字格\s*(.*?)\s*〉$/;
+                const jianpuAnnotation = /^〈\s*简谱\s*1\s*=\s*(\S+?)\s+(\d{1,2}\/\d{1,2})\s*〉$/;   // V1.6：调号/拍号
+                const jianpuMarker = /^♪\s*(.*)$/;
+                let orphanNotes = [];   // V1.5.3：还没配上歌词行的 ♪ 行（见 flushOrphans）
+                let jianpuModeSeen = false;   // V1.5.5：本段见过 ♪ 行（含裸 ♪ 模式标记）
+                let blankPending = null;      // V1.5.6：挂在空行上的 ♪ 行（等段内还有歌词行时才落位）
+                // V1.6.1：〈简谱 1=C 4/4〉 标注表示「全曲调号/拍号」。
+                // 旧文件把它写在每个简谱段落里 —— 载入时取第一个出现的值为全曲设置（见 parseLyricsText 返回的 key/time）。
+                let songSigKey = '';
+                let songSigTime = '';
+
+                function recordNotes(notes, lineIndex) {
+                    if (!notes) return;
+                    if (!currentJianpu) currentJianpu = { enabled: true, lines: [] };
+                    while (currentJianpu.lines.length < lineIndex) currentJianpu.lines.push({ notes: [] });
+                    currentJianpu.lines[lineIndex] = { notes: notes.slice() };
+                    pendingNotes = null;
+                }
+
+                // V1.5.6：导出器把「空歌词行上的音符」写成「♪ 记号 + 空歌词行」。导入时空行可能是段内
+                // 真正的空歌词行，也可能只是导出器插在段与段之间的分隔空行 —— 后者不该抢走这行 ♪。
+                // 所以空行先把它挂起（blankPending），等段内真的还有歌词行时再按该空行的下标落位；
+                // 如果到段末都没等到，就按孤儿行追加到段末（与 V1.5.3 的孤儿队列同一语义）。
+                function putNotesAt(notes, lineIndex) {
+                    if (!notes || !notes.length) return;
+                    if (!currentJianpu) currentJianpu = { enabled: true, lines: [] };
+                    while (currentJianpu.lines.length < lineIndex) currentJianpu.lines.push({ notes: [] });
+                    const cur = currentJianpu.lines[lineIndex];
+                    if (cur && cur.notes && cur.notes.length) return;   // 已有内容就不覆盖
+                    currentJianpu.lines[lineIndex] = { notes: notes.slice() };
+                }
+
+                // V1.5.6：挂在空行上的 ♪ 行已经先按文本顺序占在孤儿队列里了（见空行分支）。等这个空行
+                // 真的有歌词行跟着时，把音符按该空行的下标落位，并把占位从队列里撤掉。
+                function settleBlankPending() {
+                    if (!blankPending) return;
+                    putNotesAt(blankPending.notes, blankPending.index);
+                    const at = orphanNotes.indexOf(blankPending.notes);
+                    if (at >= 0) orphanNotes.splice(at, 1);
+                    blankPending = null;
+                }
+
+                // V1.5.3：没有被任何歌词行消费掉的 ♪ 行（连着两行 ♪、或整份文件只有 ♪ 行）先排队，
+                // 等这个段落定稿时再统一追加到歌词行之后。以前直接把孤儿行按「下一个空位」写进下标，
+                // 会被随后到达的歌词行原地覆盖（实测 [主歌] / ♪ 1 2 3 / ♪ 4 5 6 / 一二三
+                // 导入后第一行音符整条消失），也就是「导入即丢内容」。
+                function flushOrphans() {
+                    if (!orphanNotes.length) return;
+                    if (!currentJianpu) currentJianpu = { enabled: true, lines: [] };
+                    orphanNotes.forEach(function (n2) { currentJianpu.lines.push({ notes: n2.slice() }); });
+                    orphanNotes = [];
+                }
+
+                // V1.5：grid.lines[i] 必须与 content 的第 i 行按下标对齐。
+                // 标注只写了前几行时，缺的行补 getCfg 的同款默认值 {count:0,breaks:[]}（自由），
+                // 多的行截掉 —— 这样「导出 → 再导入」得到完全相同的模型（往返幂等）。
+                function alignGrid(content) {
+                    if (!currentGrid) return null;
+                    const n = content === '' ? 0 : content.split('\n').length;
+                    const lines = (currentGrid.lines || []).slice(0, n);
+                    while (lines.length < n) lines.push({ count: 0, breaks: [] });
+                    currentGrid.lines = lines;
+                    return currentGrid;
+                }
+
+                // V1.5.4：音符行要按「去掉首尾空行之后」的歌词下标落位 —— pushCurrent 保存的是
+                // currentContent.join('\n').trim()，如果直接用 currentContent.length，段首的空行
+                // 会让下标整体偏移，补出一个并不存在的空音符行。
+                function pendingIndex() {
+                    let start = 0;
+                    while (start < currentContent.length && currentContent[start].trim() === '') start++;
+                    return currentContent.length - start;
+                }
+
+                function pushCurrent() {
+                    const content = currentContent.join('\n').trim();
+                    // V1.5：只写了 ♪ 模式行、还没有对应歌词行时，也要把简谱开关带进模型（否则只有 ♪ 行的段落在
+                    // 「导出 → 再导入」后会退回文本模式）。
+                    // V1.5.3：末尾还挂着的 ♪ 行是「孤儿行」，先排队，等歌词行补齐之后再追加到末尾。
+                    // V1.5.5：只有真的带记号的 pending 才算数据行。裸 ♪（模式标记）解析出来是空数组，
+                    // 空数组在 JS 里是真值 —— 以前它会被当成孤儿行排进队列，导出→再导入就凭空多出一个
+                    // 空音符行，自产 .txt 不再是定点（复核方 F-02/F-03）。
+                    if (pendingNotes && pendingNotes.length) {
+                        orphanNotes.push(pendingNotes.slice());
+                    }
+                    pendingNotes = null;
+                    // V1.5.6：blankPending 那行 ♪ 早在空行处就按文本顺序占进孤儿队列了（先排它、再排此刻
+                    // 还挂着的 pendingNotes），所以这里只清空挂起状态，别的什么都不用做。
+                    blankPending = null;
+                    // V1.5.5：整段只有裸 ♪ 标记、一个歌词字都没有时，模式本身要保住（lines 为空）。
+                    if (!currentJianpu && (jianpuModeSeen || songSigKey || songSigTime)) currentJianpu = { enabled: true, lines: [] };
+                    const section = {
+                        id: generateId(),
+                        type: currentType,
+                        content: content,
+                    };
+                    const grid = alignGrid(content);
+                    // V1.5.1：简谱行数补齐到「去掉首尾空行之后的歌词行数」。
+                    // 只在导出时按歌词行数补 ♪ 行是不够的：补出来的 ♪ 行下次导入会变成新的空行，
+                    // 「导出 → 再导入」就不是同一个模型了（定点测试实测 3 例不稳定）。
+                    // 只补不截：末尾那些还没有歌词行的音符行必须原样保留。
+                    if (currentJianpu) {
+                        const n = content === '' ? 0 : content.split('\n').length;
+                        while (currentJianpu.lines.length < n) currentJianpu.lines.push({ notes: [] });
+                    }
+                    flushOrphans();   // V1.5.3：孤儿 ♪ 行追加到歌词行之后，绝不覆盖、绝不丢弃
+                    if (grid) section.grid = grid;
+                    if (currentJianpu) {
+                        // V1.6.1：调号/拍号已上收为全曲设置（songSigKey / songSigTime），不再落到段落
+                        section.jianpu = currentJianpu;
+                    }
+                    sections.push(section);
+                    currentContent = [];
+                    currentGrid = null;
+                    currentJianpu = null;
+                    pendingNotes = null;
+                    orphanNotes = [];
+                    jianpuModeSeen = false;
+                    blankPending = null;
+                    isInSection = false;
+                }
 
                 for (let line of lines) {
                     const trimmed = line.trim();
 
                     if (inspirationMarker.test(trimmed)) {
                         isInspirationMode = true;
-                        if (isInSection) {
-                            sections.push({
-                                id: generateId(),
-                                type: currentType,
-                                content: currentContent.join('\n').trim(),
-                            });
-                            currentContent = [];
-                            isInSection = false;
-                        }
+                        if (isInSection) pushCurrent();
                         continue;
                     }
 
                     if (isInspirationMode) {
                         inspiration += (inspiration ? '\n' : '') + line;
+                        continue;
+                    }
+
+                    const gridAnn = trimmed.match(gridAnnotation);
+                    if (gridAnn) {
+                        currentGrid = { enabled: true, lines: parseChipAnnotation(gridAnn[1]) };
+                        continue;
+                    }
+
+                    // V1.6.1：〈简谱 1=C 4/4〉 现在表示全曲调号/拍号；第一个出现的值生效（旧文件写在每个简谱段落里）
+                    const jpAnn = trimmed.match(jianpuAnnotation);
+                    if (jpAnn) {
+                        if (!songSigKey) songSigKey = jpAnn[1];
+                        if (!songSigTime) songSigTime = jpAnn[2];
+                        continue;
+                    }
+
+                    const notesMatch = trimmed.match(jianpuMarker);
+                    if (notesMatch) {
+                        jianpuModeSeen = true;   // V1.5.5：这一段用了简谱（含只有裸 ♪ 的情况）
+                        // V1.5.2：连着两行 ♪ 时，前一行没有对应的歌词行 —— 必须先把它当成「多出来的音符行」
+                        // 记下来，否则会被后一行直接覆盖（实测 lines=[["1"],["2"],["3"]] 往返后只剩两行）。
+                        // V1.5.5：只有带记号的 pending 才排队；裸 ♪ 的空数组不是数据行（见 pushCurrent 注释）。
+                        if (pendingNotes && pendingNotes.length) orphanNotes.push(pendingNotes.slice());
+                        pendingNotes = parseNoteTokens(notesMatch[1]);
                         continue;
                     }
 
@@ -3291,14 +4056,7 @@
 
                     const sectionMatch = trimmed.match(sectionRegex);
                     if (sectionMatch) {
-                        if (isInSection) {
-                            sections.push({
-                                id: generateId(),
-                                type: currentType,
-                                content: currentContent.join('\n').trim(),
-                            });
-                            currentContent = [];
-                        }
+                        if (isInSection) pushCurrent();
                         const label = sectionMatch[1];
                         currentType = typeMap[label] || DEFAULT_TYPE;
                         isInSection = true;
@@ -3308,32 +4066,55 @@
                     if (!isInSection && trimmed && sections.length === 0) {
                         currentType = DEFAULT_TYPE;
                         isInSection = true;
+                        settleBlankPending();
+                        recordNotes(pendingNotes, pendingIndex());
                         currentContent.push(line);
                         continue;
                     }
 
                     if (isInSection) {
+                        // V1.5.6：非空行 → 段内确实还有歌词行，先把挂在空行上的 ♪ 落位，再吃下当前这行 ♪。
+                        // 空行 → 把当前挂着的 ♪ 先挂到空行上（见 putNotesAt 注释）；裸 ♪ 标记（空数组）不挂。
+                        if (trimmed) {
+                            settleBlankPending();
+                            recordNotes(pendingNotes, pendingIndex());
+                        } else if (pendingNotes && pendingNotes.length) {
+                            const stash = pendingNotes.slice();
+                            blankPending = { index: pendingIndex(), notes: stash };
+                            orphanNotes.push(stash);   // V1.5.6 占位：保持这行 ♪ 在文本里的先后次序
+                            pendingNotes = null;
+                            pendingNotes = null;
+                        }
                         currentContent.push(line);
                     }
                 }
 
-                if (isInSection) {
-                    sections.push({
-                        id: generateId(),
-                        type: currentType,
-                        content: currentContent.join('\n').trim(),
-                    });
-                }
+                if (isInSection) pushCurrent();
+
+                // V1.5.3：整份文件没有段落标记、只有 ♪ 行时（或末尾挂着没被歌词行消费的 ♪ 行），
+                // 也要把音符行落进模型 —— 否则「只有音符的 .txt」导入后简谱凭空消失，导出只剩一个空段。
+                // pushCurrent 之后 pendingNotes 已被清空，这里是空操作。
+                // V1.5.5：只有带记号的 pending 才算数据行（裸 ♪ 模式标记另行处理）。
+                blankPending = null;   // V1.5.6：占位已在孤儿队列里（见空行分支），这里只清挂起状态
+                if (pendingNotes && pendingNotes.length) orphanNotes.push(pendingNotes.slice());
+                pendingNotes = null;
+                if (!currentJianpu && (jianpuModeSeen || songSigKey || songSigTime)) currentJianpu = { enabled: true, lines: [] };
+                flushOrphans();
 
                 if (sections.length === 0) {
-                    const allText = lines.join('\n').trim();
-                    if (allText) {
-                        sections.push({
-                            id: generateId(),
-                            type: DEFAULT_TYPE,
-                            content: allText,
-                        });
+                    // V1.5.1：整份文件只有模式标注（〈字格 …〉/ ♪）或元信息、没有歌词行时，
+                    // 标注本身不是歌词 —— 否则「导出 → 再导入」会把标注再当成正文写一遍
+                    // （实测：写出两行同样的标注，而且第二次导入时字格配置被吃掉）。
+                    const section = { id: generateId(), type: DEFAULT_TYPE, content: '' };
+                    const grid = alignGrid('');
+                    // V1.5.5：整份文件只有一行裸 ♪（没有段落标记、没有歌词行）时，模式也要保住。
+                    if (!currentJianpu && (jianpuModeSeen || songSigKey || songSigTime)) currentJianpu = { enabled: true, lines: [] };
+                    if (grid) section.grid = grid;
+                    if (currentJianpu) {
+                        // V1.6.1：调号/拍号是全曲设置，不再落到段落
+                        section.jianpu = currentJianpu;
                     }
+                    if (grid || currentJianpu) sections.push(section);
                 }
 
                 if (sections.length === 0) {
@@ -3344,7 +4125,7 @@
                     });
                 }
 
-                return { title, lyricist, composer, sections, inspiration: inspiration.trim() };
+                return { title, lyricist, composer, key: songSigKey, time: songSigTime, sections, inspiration: inspiration.trim() };
             }
 
             function generateLyricsText(data) {
@@ -3352,14 +4133,63 @@
                 if (data.title) parts.push(`标题：${data.title}`);
                 if (data.lyricist) parts.push(`作词：${data.lyricist}`);
                 if (data.composer) parts.push(`作曲：${data.composer}`);
+                // V1.6.1：全曲调号/拍号写成文件头的一行 〈简谱 1=C 4/4〉（只在有简谱段落时写，
+                // 免得纯歌词文档平白多一行噪音）。旧版是写在每个简谱段落里，导入端两种位置都能认。
+                const hasJianpuAny = (data.sections || []).some(s => !!(s.jianpu && (
+                    s.jianpu.enabled ||
+                    (s.jianpu.lines || []).some(l => l && l.notes && l.notes.length))));
+                if (hasJianpuAny) {
+                    parts.push(`〈简谱 1=${jpValidKey(data.key) || 'C'} ${jpValidTime(data.time) || '4/4'}〉`);
+                }
                 if (parts.length > 0) parts.push('');
 
                 data.sections.forEach((s, i) => {
                     const label = getTypeLabel(s.type);
                     parts.push(`[${label}]`);
-                    if (s.content) {
+
+                    const gridOn = !!(s.grid && s.grid.enabled);
+                    const allJpLines = (s.jianpu && s.jianpu.lines) || [];
+                    const jpHasNotes = allJpLines.some(function (l) { return l && l.notes && l.notes.length; });
+                    // V1.5.5：简谱开关被关掉、但音符还留在模型里时也要写出 ♪ 行 —— 否则「关一次简谱 → 导出 .txt」
+                    // 会把已经写好的音符静默丢掉（复核方 F-08；.json 不受影响）。代价是 .txt 表示不了「关」这个
+                    // 状态，再导入时模式是开的（已在说明文档 §7 记录）。
+                    const jianpuOn = jpHasNotes || !!(s.jianpu && s.jianpu.enabled);
+                    const contentLines = (s.content || '').split('\n');
+
+                    // 字格配置：以 〈字格 …〉 标注写出，v1.5 导入时可完整还原（旧版会当成歌词行）
+                    if (gridOn) parts.push(`〈字格 ${buildChipAnnotation(s)}〉`);
+
+                    if (jianpuOn) {
+                        // V1.6.1：调号/拍号已提升为全曲设置，由文件头的那一行 〈简谱 …〉 统一表示，
+                        // 段落里不再逐段重复写出（导入端兼容两种位置）。
+                        // 简谱模式：每行先写 ♪ 音符行，再写对应歌词行，逐行成对。
+                        // V1.5.1：行数取「歌词行数」与「简谱行数」的较大者 —— 只按歌词行遍历的话，
+                        // 末尾那些还没有对应歌词行的 ♪ 行（例如 [主歌]\n第一句\n♪ 1 2 3）会被整段丢掉，
+                        // 再导入时行号还会前移，等于静默改谱。
+                        const jpLines = allJpLines;
+                        // V1.5.5：至少要写一行 —— 只有裸 ♪ 标记的段落（正文为空、lines 为空）也必须能往返。
+                        const lineCount = Math.max(1, contentLines.length, jpLines.length);
+                        // V1.5.4：每段最多写一行裸 ♪ 作为模式标记。
+                        // 之前给每个空音符行都写一行裸 ♪，遇到空歌词行会输出「♪ / 空行 / ♪ 音符行」这类形状，
+                        // 再导入时那些空 pending 会被排到段末，凭空多出一行（rtk.js baseline 两例）。
+                        let emittedMarker = false;
+                        for (let k = 0; k < lineCount; k++) {
+                            const jpLine = jpLines[k] || { notes: [] };
+                            const toks = (jpLine.notes || []).map(t => (t === '' || t == null) ? '·' : String(t));
+                            if (toks.length) {
+                                parts.push(`♪ ${toks.join(' ')}`);
+                            } else if (!emittedMarker) {
+                                // V1.5：即使还没有音符列，也要写出 ♪ 模式行 —— 否则「简谱模式 + 空音符」的段落
+                                // 在 .txt 往返后会丢掉简谱开关（与上面「字格」标注无条件写出保持同一语义）。
+                                parts.push('♪');
+                                emittedMarker = true;
+                            }
+                            if (k < contentLines.length) parts.push(contentLines[k]);
+                        }
+                    } else if (s.content) {
                         parts.push(s.content);
                     }
+
                     if (i < data.sections.length - 1) parts.push('');
                 });
 
@@ -3410,32 +4240,148 @@
                     title: titleEl.value,
                     lyricist: lyricistEl.value,
                     composer: composerEl.value,
+                    // V1.6.1：全曲调号/拍号（与标题同级，随存档 / JSON / 协作一起走）
+                    key: jpGlobalKey(),
+                    time: jpGlobalTime(),
                     sections: state.sections.map(s => ({ ...s })),
                     inspiration: inspirationText.value,
                 };
             }
 
+            // V1.5：外部来源（JSON 导入 / 协作远端 / 旧存档）的字段收敛。
+            // 段落 id 与类型会直接拼进 HTML 与选择器，必须先归一到安全形态，
+            // 否则一个恶意房间成员就能用 id/type 里的引号或标签把自己注入别人的界面。
+            // 注意：安全的 id 原样保留（保住焦点恢复与协作端同一段落的身份连续性），
+            // 只有含危险字符或重复的 id 才换成新生成的 id；转义仍是最后一道防线。
+            function safeSectionId(id, seen) {
+                const s = String(id == null ? '' : id);
+                let out = (/^[A-Za-z0-9_-]{1,64}$/.test(s) && !seen[s]) ? s : generateId();
+                // V1.5.1：generateId() 在收敛阶段可能撞上后面已有的 id（nextId 还是旧值）。
+                // 一旦出现重复 id，按 data-id 找段落就会找错人（实测：删第 2 段删掉的是第 1 段），
+                // 所以这里循环到绝对唯一为止。
+                // V1.5.3：循环必须上界。若 nextId 被顶到 2^53（Number.MAX_SAFE_INTEGER）以上，
+                // nextId++ 会变成空操作、generateId() 永远返回同一个 id —— 恶意 id
+                // （如 sec_9007199254740992）能让这个 while 变成死循环、整个标签页永久卡死。
+                // setData 的 nextId 扫描已经挡掉超大 id，这里再加一道兜底。
+                let guard = 0;
+                while (seen[out]) {
+                    out = generateId();
+                    if (++guard > 100000) { out = 'sec_r' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); break; }
+                }
+                seen[out] = true;
+                return out;
+            }
+
+            function safeSectionType(type) {
+                const t = String(type == null ? '' : type);
+                return Object.prototype.hasOwnProperty.call(SECTION_TYPES, t) ? t : DEFAULT_TYPE;
+            }
+
+            // 字格配置：数值收敛到合法范围（防御远端传来的超大/畸形 count、breaks）
+            function normalizeGrid(grid) {
+                if (!grid || typeof grid !== 'object') return null;
+                const src = Array.isArray(grid.lines) ? grid.lines : [];
+                const n = Math.min(src.length, 2000);
+                const lines = [];
+                for (let i = 0; i < n; i++) {
+                    const ln = src[i] || {};
+                    const count = Math.max(0, Math.min(60, parseInt(ln.count, 10) || 0));
+                    const breaks = (Array.isArray(ln.breaks) ? ln.breaks : [])
+                        .map(function (b) { return parseInt(b, 10); })
+                        .filter(function (b) { return !isNaN(b) && b > 0 && b < count; })
+                        .sort(function (a, b) { return a - b; })
+                        .slice(0, 20);
+                    lines.push({ count: count, breaks: breaks });
+                }
+                return { enabled: !!grid.enabled, lines: lines };
+            }
+
+            // 简谱：结构补齐（每行都是 {notes:[...]}），记号内容原样保留 ——
+            // 非法记号不在这里清洗掉，而是照原样渲染并标红（既不静默丢内容，也不给注入留缝：
+            // 所有渲染点都用 escapeAttr / textContent）。
+            function normalizeJianpu(jp) {
+                if (!jp || typeof jp !== 'object') return null;
+                const src = Array.isArray(jp.lines) ? jp.lines : [];
+                const n = Math.min(src.length, 2000);
+                const lines = [];
+                for (let i = 0; i < n; i++) {
+                    const ln = src[i] || {};
+                    const notes = (Array.isArray(ln.notes) ? ln.notes : []).slice(0, 500);
+                    lines.push({ notes: notes.map(jpStoredToken) });
+                }
+                // V1.6.1：调号 / 拍号已提升为全曲设置（state.key / state.time），段落里不再保存；
+                // 旧数据的每段 key/time 由 setData / applyRemoteState 调 adoptLegacySongSig 上收。
+                return { enabled: !!jp.enabled, lines: lines };
+            }
+
+            function normalizeSection(s, seen) {
+                return {
+                    id: safeSectionId(s.id, seen),
+                    type: safeSectionType(s.type),
+                    content: (typeof s.content === 'string' ? s.content : (s.content == null ? '' : String(s.content))).slice(0, 200000),
+                    grid: normalizeGrid(s.grid),
+                    jianpu: normalizeJianpu(s.jianpu),
+                };
+            }
+
+            function normalizeSections(list) {
+                const seen = {};
+                // V1.5.1：null / 非对象条目直接丢掉 —— 否则 {sections:[null]} 会在消息处理里抛出
+                // "Cannot read properties of null (reading 'id')"，异常还会打断转发与落盘；
+                // 段落数设上限，避免一条消息塞进几千个段落把界面打爆。
+                const src = (Array.isArray(list) ? list : []).filter(s => s && typeof s === 'object');
+                // V1.5.5：截断以前是完全静默的（刷新时 3000 行简谱被砍到 2000 行，词曲错位却没有任何提示）。
+                const truncated = src.length > 500 || src.slice(0, 500).some(s =>
+                    (typeof s.content === 'string' && s.content.length > 200000) ||
+                    (s.grid && Array.isArray(s.grid.lines) && s.grid.lines.length > 2000) ||
+                    (s.jianpu && Array.isArray(s.jianpu.lines) && s.jianpu.lines.length > 2000));
+                if (truncated) {
+                    collabNoticeThrottled('数据超过上限，已按上限截断（段落 ≤ 500 / 正文 ≤ 20 万字符 / 模式行 ≤ 2000）');
+                }
+                return src.slice(0, 500).map(s => normalizeSection(s, seen));
+            }
+
             function setData(data) {
+                // V1.5.5：畸形字段（{content:{toString:null}} 之类）会让收敛过程抛异常，
+                // 而以前异常发生在部分字段已经写入之后 —— 「导入一半就炸」会留下半新半旧的状态。
+                // 现在先整体收敛，失败就整份拒绝（复核方 F-12）。
+                if (!data || typeof data !== 'object') {
+                    collabNoticeThrottled('数据格式异常，已忽略本次载入');
+                    return false;   // V1.5.7：调用方（JSON 导入）据此判断「有没有真的载入」
+                }
+                let normalized;
+                try {
+                    normalized = normalizeSections(data.sections);
+                } catch (e) {
+                    collabNoticeThrottled('数据格式异常，已忽略本次载入');
+                    return false;
+                }
+                // V1.6.1：调号/拍号是全曲设置 —— 新数据直接读 data.key/time；
+                // 旧数据（v1.6.0 及更早）把调号/拍号存在每段 jianpu 里，这里上收成全曲设置。
+                const legacySig = adoptLegacySongSig(data.sections);
                 titleEl.value = data.title || '';
                 lyricistEl.value = data.lyricist || '';
                 composerEl.value = data.composer || '';
-                state.sections = (data.sections || []).map(s => ({
-                    id: s.id || generateId(),
-                    type: s.type || DEFAULT_TYPE,
-                    content: s.content || '',
-                    grid: s.grid || null,
-                }));
+                state.key = jpValidKey(data.key) || legacySig.key || 'C';
+                state.time = jpValidTime(data.time) || legacySig.time || '4/4';
+                syncSongSigInputs();
+                state.sections = normalized;
                 inspirationText.value = data.inspiration || '';
                 updateInspirationStatus('saved', '已保存');
 
                 let maxId = 0;
                 state.sections.forEach(s => {
-                    const num = parseInt(s.id.replace('sec_', ''), 10);
-                    if (!isNaN(num) && num > maxId) maxId = num;
+                    const num = parseInt(String(s.id).replace('sec_', ''), 10);
+                    // V1.5.3：只接受「安全范围内的整数」编号。恶意 id 如 sec_9007199254740992 会把
+                    // nextId 顶到 2^53，此后 nextId++ 不再增长、generateId() 永远返回同一个 id，
+                    // 去重循环随即变成死循环（整个标签页永久卡死）。超大编号直接忽略，
+                    // 段落自身的 id 由 safeSectionId 保证唯一。
+                    if (Number.isSafeInteger(num) && num > maxId && num <= 1000000000) maxId = num;
                 });
                 nextId = maxId + 1;
                 renderSections();
                 updateStats();
+                return true;
             }
 
             function getDataString() {
@@ -3772,7 +4718,7 @@
                     const sizeStr = size < 1024 ? size + ' B' : (size / 1024).toFixed(1) + ' KB';
 
                     return `
-                        <div class="file-item" data-id="${item.id}" style="
+                        <div class="file-item" data-id="${escapeAttr(item.id)}" style="
                             display: flex;
                             align-items: center;
                             justify-content: space-between;
@@ -3785,16 +4731,16 @@
                         ">
                             <div style="flex:1;min-width:0;">
                                 <div style="font-size:15px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                                    ${item.title || '未命名歌词'}
+                                    ${escapeAttr(item.title || '未命名歌词')}
                                 </div>
                                 <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
                                     ${dateStr} · ${sizeStr}
                                 </div>
                             </div>
                             <div style="display:flex;gap:6px;flex-shrink:0;margin-left:12px;">
-                                <button class="btn btn-xs btn-file file-open" data-id="${item.id}" title="打开">打开</button>
-                                <button class="btn btn-xs file-rename" data-id="${item.id}" title="重命名">重命名</button>
-                                <button class="btn btn-xs btn-danger-sm file-delete" data-id="${item.id}" title="删除">删除</button>
+                                <button class="btn btn-xs btn-file file-open" data-id="${escapeAttr(item.id)}" title="打开">打开</button>
+                                <button class="btn btn-xs file-rename" data-id="${escapeAttr(item.id)}" title="重命名">重命名</button>
+                                <button class="btn btn-xs btn-danger-sm file-delete" data-id="${escapeAttr(item.id)}" title="删除">删除</button>
                             </div>
                         </div>
                     `;
@@ -4024,9 +4970,10 @@
                 return groups;
             }
 
-            function describeChip(cfg) {
+            function describeChip(cfg, lineLen) {
                 if (!cfg || !cfg.count || cfg.count <= 0) return '自由';
-                return cfg.count + '字·' + groupCounts(cfg.count, cfg.breaks || []).join('-');
+                const over = (typeof lineLen === 'number' && lineLen > cfg.count) ? (lineLen - cfg.count) : 0;
+                return cfg.count + '字·' + groupCounts(cfg.count, cfg.breaks || []).join('-') + (over ? ' +' + over : '');
             }
 
             function buildCells(chars, count, breaks, dis) {
@@ -4041,12 +4988,15 @@
 
             function buildRow(id, line, lineStr, cfg, dis) {
                 const chars = Array.from(lineStr || '');
-                const count = (cfg && cfg.count > 0) ? cfg.count : Math.max(chars.length, 1);
-                const breaks = (cfg && cfg.count > 0) ? (cfg.breaks || []) : [];
+                const fixed = !!(cfg && cfg.count > 0);
+                // 固定字数只是目标宽度：内容比字数多时多出格子，绝不静默丢弃已有文字
+                const count = fixed ? Math.max(cfg.count, chars.length) : Math.max(chars.length, 1);
+                const breaks = fixed ? (cfg.breaks || []) : [];
+                const over = fixed && chars.length > cfg.count;
                 return `<div class="zg-row" data-line="${line}">
-                                    <button class="zg-config-chip${cfg && cfg.count > 0 ? ' fixed' : ''}" data-id="${id}" data-line="${line}" title="字格设置"${dis}>${describeChip(cfg)}</button>
+                                    <button class="zg-config-chip${fixed ? ' fixed' : ''}${over ? ' over' : ''}" data-id="${escapeAttr(id)}" data-line="${line}" title="字格设置"${dis}>${describeChip(cfg, chars.length)}</button>
                                     <div class="zg-cells">${buildCells(chars, count, breaks, dis)}</div>
-                                    <button class="zg-row-del" data-id="${id}" data-line="${line}" title="删除此行"${dis}>✕</button>
+                                    <button class="zg-row-del" data-id="${escapeAttr(id)}" data-line="${line}" title="删除此行"${dis}>✕</button>
                                 </div>`;
             }
 
@@ -4058,7 +5008,7 @@
             }
 
             function syncGrid(section) {
-                const ge = container.querySelector(`.grid-editor[data-id="${section.id}"]`);
+                const ge = container.querySelector(`.grid-editor[data-id="${escapeAttr(section.id)}"]`);
                 if (!ge) return;
                 const lines = Array.from(ge.querySelectorAll('.zg-row')).map(row =>
                     Array.from(row.querySelectorAll('.zg-cell')).map(c => c.value).join('')
@@ -4068,16 +5018,28 @@
                 scheduleSave();
             }
 
+            // 只刷新 chip 的文案与状态（固定字数 / 超出目标字数）
+            function updateChip(row, section) {
+                const chip = row.querySelector('.zg-config-chip');
+                if (!chip) return;
+                const cfg = getCfg(section, +row.dataset.line);
+                const lineStr = (section.content.split('\n')[+row.dataset.line]) || '';
+                const len = Array.from(lineStr).length;
+                chip.textContent = describeChip(cfg, len);
+                chip.classList.toggle('fixed', cfg.count > 0);
+                chip.classList.toggle('over', cfg.count > 0 && len > cfg.count);
+            }
+
             function rebuildRowCells(row, section) {
                 const line = +row.dataset.line;
                 const cfg = getCfg(section, line);
                 const lineStr = (section.content.split('\n')[line]) || '';
                 const chars = Array.from(lineStr);
-                const cnt = cfg.count > 0 ? cfg.count : Math.max(chars.length, 1);
-                row.querySelector('.zg-cells').innerHTML = buildCells(chars, cnt, cfg.count > 0 ? cfg.breaks : [], '');
-                const chip = row.querySelector('.zg-config-chip');
-                chip.innerHTML = describeChip(cfg);
-                chip.classList.toggle('fixed', cfg.count > 0);
+                const fixed = cfg.count > 0;
+                // 固定字数只是目标宽度：内容比字数多时多出格子，绝不静默丢弃已有文字
+                const cnt = fixed ? Math.max(cfg.count, chars.length) : Math.max(chars.length, 1);
+                row.querySelector('.zg-cells').innerHTML = buildCells(chars, cnt, fixed ? cfg.breaks : [], '');
+                updateChip(row, section);
             }
 
             function renumberCells(row) {
@@ -4100,8 +5062,6 @@
                 const row = cell.closest('.zg-row');
                 const pos = +cell.dataset.pos;
                 const cells = Array.from(row.querySelectorAll('.zg-cell'));
-                const cfg = getCfg(section, +row.dataset.line);
-                const fixed = cfg.count > 0;
                 const val = cell.value;
                 if (val.length > 1) {
                     const chars = Array.from(val);
@@ -4110,7 +5070,8 @@
                         if (ci < cells.length) {
                             cells[ci].value = ch;
                             cells[ci].classList.add('has-val');
-                        } else if (!fixed) {
+                        } else {
+                            // 固定字数下也继续追加格子：宁可超出目标宽度，也不静默丢弃粘贴进来的文字
                             const nc = addCellEl(row);
                             cells.push(nc);
                             nc.value = ch;
@@ -4130,6 +5091,7 @@
                 }
                 renumberCells(row);
                 syncGrid(section);
+                updateChip(row, section);
             }
 
             function onGridInput(e) {
@@ -4156,6 +5118,7 @@
                         prev.value = '';
                         prev.classList.remove('has-val');
                         syncGrid(section);
+                        updateChip(row, section);
                     }
                 } else if (e.key === 'ArrowLeft' && cell.selectionStart === 0) {
                     if (pos > 0) { e.preventDefault(); cells[pos - 1].focus(); }
@@ -4177,7 +5140,7 @@
                 section.content = lines.join('\n');
                 if (section.grid && section.grid.lines) section.grid.lines.splice(line + 1, 0, { count: 0, breaks: [] });
                 renderSections();
-                const newGe = container.querySelector(`.grid-editor[data-id="${section.id}"]`);
+                const newGe = container.querySelector(`.grid-editor[data-id="${escapeAttr(section.id)}"]`);
                 if (newGe) {
                     const rows = newGe.querySelectorAll('.zg-row');
                     if (rows[line + 1]) {
@@ -4206,6 +5169,8 @@
             function closePopover() {
                 const ex = document.querySelector('.zg-popover');
                 if (ex) ex.remove();
+                const jp = document.querySelector('.jp-popover');
+                if (jp) jp.remove();
                 if (docClickClose) {
                     document.removeEventListener('click', docClickClose, true);
                     docClickClose = null;
@@ -4245,7 +5210,8 @@
                 const freeBtn = pop.querySelector('.zg-pop-free');
 
                 function refresh() {
-                    const cnt = draft.count > 0 ? draft.count : Math.max(chars.length, 1);
+                    // 与格子渲染保持一致：按 max(目标字数, 实际字数) 显示，多出来的字在预览里也看得见
+                    const cnt = draft.count > 0 ? Math.max(draft.count, chars.length) : Math.max(chars.length, 1);
                     draft.breaks = draft.breaks.filter(b => b > 0 && b < cnt);
                     valEl.textContent = cnt;
                     freeBtn.classList.toggle('active', draft.count === 0);
@@ -4359,6 +5325,7 @@
             function renderSections() {
                 closePopover();
                 if (!container) return;
+                const focusSnap = captureEditorFocus();   // V1.5：重建 DOM 后把光标还回原处
                 const lockedAttr = collabSpectator ? ' disabled' : '';
 
                 if (state.sections.length === 0) {
@@ -4376,29 +5343,33 @@
                     const typeLabel = getTypeLabel(section.type);
                     const content = section.content || '';
                     const gridOn = !!(section.grid && section.grid.enabled);
-                    const editorHtml = gridOn
-                        ? `<div class="grid-editor" data-id="${section.id}">${buildGridRows(section, lockedAttr)}</div>`
-                        : `<div class="section-textarea-wrapper"><textarea class="section-textarea" data-id="${section.id}" placeholder="输入歌词…"${lockedAttr}>${content}</textarea></div>`;
+                    const jianpuOn = !!(section.jianpu && section.jianpu.enabled);
+                    const editorHtml = jianpuOn
+                        ? `<div class="jp-editor" data-id="${escapeAttr(section.id)}">${buildJpRows(section, lockedAttr)}</div>`
+                        : gridOn
+                        ? `<div class="grid-editor" data-id="${escapeAttr(section.id)}">${buildGridRows(section, lockedAttr)}</div>`
+                        : `<div class="section-textarea-wrapper"><textarea class="section-textarea" data-id="${escapeAttr(section.id)}" placeholder="输入歌词…"${lockedAttr}>${escapeAttr(content)}</textarea></div>`;
 
                     html += `
-                        <div class="section-card type-${typeClass}" data-id="${section.id}">
+                        <div class="section-card type-${typeClass}" data-id="${escapeAttr(section.id)}">
                             <div class="section-toolbar">
                                 <div class="toolbar-left">
-                                    <select class="section-type-select" data-id="${section.id}"${lockedAttr}>
+                                    <select class="section-type-select" data-id="${escapeAttr(section.id)}"${lockedAttr}>
                                         ${Object.entries(SECTION_TYPES).map(([key, val]) =>
                                             `<option value="${key}" ${key === section.type ? 'selected' : ''}>${val.label}</option>`
                                         ).join('')}
                                     </select>
                                     <span class="section-type-label">${typeLabel}</span>
-                                    <button class="btn btn-xs btn-copy" data-id="${section.id}" title="复制"${lockedAttr}>复制</button>
-                                    <button class="btn btn-xs btn-grid${gridOn ? ' active' : ''}" data-id="${section.id}" title="字格模式：每行字格 + 断句"${lockedAttr}>字格</button>
+                                    <button class="btn btn-xs btn-copy" data-id="${escapeAttr(section.id)}" title="复制"${lockedAttr}>复制</button>
+                                    <button class="btn btn-xs btn-grid${gridOn ? ' active' : ''}" data-id="${escapeAttr(section.id)}" title="字格模式：每行字格 + 断句"${lockedAttr}>字格</button>
+                                    <button class="btn btn-xs btn-jianpu${jianpuOn ? ' active' : ''}" data-id="${escapeAttr(section.id)}" title="简谱模式：音符与歌词逐字对齐（1-7 音级 · 撇号 高八度 · 逗号 低八度 · 减号 延音 · 竖线 小节线 · 点右上角标设时值/附点/连音 · 点左上角 ✕ 删音符；调号/拍号在顶部「歌曲信息」里全曲统一设置）"${lockedAttr}>简谱</button>
                                     <div class="toolbar-btn-group" style="display:inline-flex;gap:2px;">
-                                        <button class="btn btn-xs btn-move-up" data-id="${section.id}" title="上移" ${index === 0 ? 'disabled' : ''}${lockedAttr}>↑</button>
-                                        <button class="btn btn-xs btn-move-down" data-id="${section.id}" title="下移" ${index === state.sections.length - 1 ? 'disabled' : ''}${lockedAttr}>↓</button>
+                                        <button class="btn btn-xs btn-move-up" data-id="${escapeAttr(section.id)}" title="上移" ${index === 0 ? 'disabled' : ''}${lockedAttr}>↑</button>
+                                        <button class="btn btn-xs btn-move-down" data-id="${escapeAttr(section.id)}" title="下移" ${index === state.sections.length - 1 ? 'disabled' : ''}${lockedAttr}>↓</button>
                                     </div>
                                 </div>
                                 <div class="toolbar-right">
-                                    <button class="btn btn-xs btn-danger-sm btn-delete" data-id="${section.id}" title="删除"${lockedAttr}>✕</button>
+                                    <button class="btn btn-xs btn-danger-sm btn-delete" data-id="${escapeAttr(section.id)}" title="删除"${lockedAttr}>✕</button>
                                 </div>
                             </div>
                             ${editorHtml}
@@ -4419,7 +5390,7 @@
                             section.type = newType;
                             scheduleSave();
                             renderSections();
-                            const card = container.querySelector(`.section-card[data-id="${id}"]`);
+                            const card = container.querySelector(`.section-card[data-id="${escapeAttr(id)}"]`);
                             if (card) {
                                 const ta = card.querySelector('.section-textarea');
                                 if (ta) ta.focus();
@@ -4456,12 +5427,55 @@
                     ge.addEventListener('click', onGridClick);
                 });
 
+                // ---- 简谱编辑器事件绑定（V1.5） ----
+                container.querySelectorAll('.jp-editor').forEach(ge => {
+                    ge.addEventListener('input', onJpInput);
+                    ge.addEventListener('keydown', onJpKeydown);
+                    ge.addEventListener('paste', onJpPaste);
+                    // V1.6.1：调号/拍号已移到页面顶部的全曲设置，编辑器内不再有 change 监听
+                    ge.addEventListener('compositionstart', (e) => {
+                        const t = e.target;
+                        if (t.classList && (t.classList.contains('jp-note-input') || t.classList.contains('jp-lyric-cell'))) t._composing = true;
+                    });
+                    ge.addEventListener('compositionend', (e) => {
+                        const t = e.target;
+                        if (t.classList && (t.classList.contains('jp-note-input') || t.classList.contains('jp-lyric-cell'))) {
+                            t._composing = false;
+                            onJpInput({ target: t });
+                        }
+                    });
+                    ge.addEventListener('click', onJpClick);
+                });
+
                 container.querySelectorAll('.btn-grid').forEach(btn => {
                     btn.addEventListener('click', () => {
                         const section = state.sections.find(s => s.id === btn.dataset.id);
                         if (!section) return;
                         ensureGrid(section);
-                        section.grid.enabled = !section.grid.enabled;
+                        const turningOn = !section.grid.enabled;
+                        section.grid.enabled = turningOn;
+                        if (turningOn && section.jianpu) section.jianpu.enabled = false;   // V1.5：三种模式互斥
+                        renderSections();
+                        updateStats();
+                        scheduleSave();
+                    });
+                });
+
+                container.querySelectorAll('.btn-jianpu').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const section = state.sections.find(s => s.id === btn.dataset.id);
+                        if (!section) return;
+                        const jp = ensureJianpu(section);
+                        const turningOn = !jp.enabled;
+                        jp.enabled = turningOn;
+                        if (turningOn && section.grid) section.grid.enabled = false;       // V1.5：三种模式互斥
+                        if (turningOn) {
+                            // 首次开启：为每一行准备好音符格，可以直接开始写谱
+                            jpContentLines(section).forEach((_, i) => {
+                                const line = jpGetLine(section, i);
+                                if (!line.notes.length) line.notes.push('');
+                            });
+                        }
                         renderSections();
                         updateStats();
                         scheduleSave();
@@ -4478,6 +5492,8 @@
                             id: generateId(),
                             type: original.type,
                             content: original.content,
+                            grid: original.grid ? JSON.parse(JSON.stringify(original.grid)) : null,
+                            jianpu: original.jianpu ? JSON.parse(JSON.stringify(original.jianpu)) : null,
                         };
                         state.sections.splice(idx + 1, 0, newSection);
                         renderSections();
@@ -4554,6 +5570,8 @@
                 setTimeout(() => {
                     bindAutoResize();
                 }, 20);
+
+                restoreEditorFocus(focusSnap);
             }
 
             // ================================================================
@@ -4566,6 +5584,7 @@
                     type: type,
                     content: content,
                     grid: null,
+                    jianpu: null,
                 });
                 renderSections();
                 updateStats();
@@ -4611,10 +5630,19 @@
                 reader.onload = (e) => {
                     try {
                         const text = e.target.result;
+                        // V1.5：.json 走无损导入（文本 / 字格 / 简谱全部恢复）
+                        if (/\.json$/i.test(file.name) || /^\s*\{/.test(text)) {
+                            if (!importFromJson(text)) showToast('导入失败，请检查 JSON 文件');
+                            return;
+                        }
                         const parsed = parseLyricsText(text);
                         titleEl.value = parsed.title;
                         lyricistEl.value = parsed.lyricist;
                         composerEl.value = parsed.composer;
+                        // V1.6.1：全曲调号/拍号（旧 .txt 里写在段落上，parseLyricsText 已上收）
+                        state.key = jpValidKey(parsed.key) || 'C';
+                        state.time = jpValidTime(parsed.time) || '4/4';
+                        syncSongSigInputs();
                         state.sections = parsed.sections;
                         inspirationText.value = parsed.inspiration;
                         updateInspirationStatus('saved', '已保存');
@@ -4637,10 +5665,21 @@
 
             function importFromText(text) {
                 try {
+                    const raw = (text || '').trim();
+                    // V1.5：粘贴的无损 JSON 备份（bundle 或裸 data）同样走 JSON 导入
+                    if (/^\{/.test(raw)) {
+                        if (importFromJson(raw)) return true;
+                        showToast('导入失败，请检查 JSON 内容');
+                        return false;
+                    }
                     const parsed = parseLyricsText(text);
                     titleEl.value = parsed.title;
                     lyricistEl.value = parsed.lyricist;
                     composerEl.value = parsed.composer;
+                    // V1.6.1：全曲调号/拍号
+                    state.key = jpValidKey(parsed.key) || 'C';
+                    state.time = jpValidTime(parsed.time) || '4/4';
+                    syncSongSigInputs();
                     state.sections = parsed.sections;
                     inspirationText.value = parsed.inspiration;
                     updateInspirationStatus('saved', '已保存');
@@ -4664,6 +5703,10 @@
                 titleEl.value = '';
                 lyricistEl.value = '';
                 composerEl.value = '';
+                // V1.6.1：调号/拍号是全曲设置，清空时一并回到默认
+                state.key = 'C';
+                state.time = '4/4';
+                syncSongSigInputs();
                 state.sections = [{
                     id: generateId(),
                     type: DEFAULT_TYPE,
@@ -4793,6 +5836,11 @@
                 el.addEventListener('input', () => { scheduleSave(); });
             });
 
+            // V1.6.1：全曲调号/拍号 —— 与歌曲标题、作词、作曲同级，改动作用于全篇
+            [songKeyEl, songTimeEl].forEach(el => {
+                if (el) el.addEventListener('change', onSongSigChange);
+            });
+
             addSectionBtn.addEventListener('click', () => {
                 addSection(DEFAULT_TYPE, '');
             });
@@ -4832,7 +5880,7 @@
             });
 
             // ================================================================
-            //  多人在线协作 (v1.3 developer beta)
+            //  多人在线协作 (v1.5 developer beta)
             //  两种连接方式：A) PeerJS 快速模式（短码）  B) 手动复制粘贴（零第三方）
             //  同步策略：房主权威 + 全量 state JSON + 防抖；客端只发不落盘
             // ================================================================
@@ -4859,6 +5907,7 @@
             let chatCounter = 0;
             let collabConnecting = false;   // 连接进行中：'create' | 'join' | false（禁用按钮防重复点击）
             let hasUnreadChat = false;       // 移动端聊天未读提示
+            let collabPending = [];          // 已连接但尚未通过房主审批的加入请求（未入房，不参与广播）
 
             // 免费 STUN（手动模式用）
             const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
@@ -4881,29 +5930,95 @@
                 });
             }
 
-            // 统一 peer 对象（两种传输共用）
-            function collabAddPeer(conn) {
-                const peer = {
+            // 构造 peer 对象（不入房；房主侧需审批通过后才加入 collabPeers）
+            function collabCreatePeer(conn, role) {
+                return {
                     id: 'p' + (++collabPeerCounter),
                     conn,
                     peerId: null,
                     name: '',
-                    role: 'guest',
+                    role: role || 'spectator',   // 默认「旁观·只读」，需房主显式授权才可编辑
                     latency: 0,
                     lastSeen: Date.now(),
-                    send(obj) { try { conn.send(JSON.stringify(obj)); } catch (e) { /* ignore */ } }
+                    pending: false,
+                    pendingTimer: null,
+                    send(obj) {
+                        let raw = '';
+                        try { raw = JSON.stringify(obj); } catch (e) { return; }
+                        // V1.5.1：超过上限根本发不出去；以前是静默丢弃 + catch 吞异常，
+                        // 界面看起来一切正常，实际一句话都同步不过去。
+                        if (raw.length > 524288) { collabNoticeOversize(raw.length); return; }
+                        try { conn.send(raw); } catch (e) { collabNoticeSend(); }
+                    }
                 };
+            }
+
+            // 统一 peer 对象（两种传输共用）
+            function collabAddPeer(conn, role) {
+                const peer = collabCreatePeer(conn, role);
                 collabPeers.push(peer);
                 collabRefreshPeerCount();
-                showToast(collabRole === 'host' ? '对方已加入' : '已连接房主');
+                if (collabRole === 'host') hostBroadcastMembers();
+                else showToast('已连接房主，等待房主批准…');
                 return peer;
             }
 
             function collabRemovePeer(peer) {
+                if (peer.pendingTimer) { clearTimeout(peer.pendingTimer); peer.pendingTimer = null; }
+                collabPending = collabPending.filter(p => p !== peer);
+                peer.pending = false;
                 collabPeers = collabPeers.filter(p => p !== peer);
                 collabRefreshPeerCount();
                 if (collabRole === 'host') hostBroadcastMembers();
                 if (collabRole === 'guest' && collabPeers.length === 0) handleHostLost();
+            }
+
+            // 房主审批：新连接默认挂起，收到 hello（含昵称）后再询问房主是否放行
+            function collabAdmitPending(peer, name) {
+                if (!peer.pending) return;
+                peer.pending = false;
+                if (peer.pendingTimer) { clearTimeout(peer.pendingTimer); peer.pendingTimer = null; }
+                collabPending = collabPending.filter(p => p !== peer);
+
+                const label = String(name || peer.name || '未知成员').slice(0, 12);
+                let ok = false;
+                try {
+                    ok = window.confirm('「' + label + '」请求加入协作房间。\n\n允许加入吗？\n\n' +
+                        '允许后默认为「旁观·只读」，可在成员列表中点击「恢复」授予编辑权限。');
+                } catch (e) { ok = false; }
+
+                if (!ok) {
+                    try { peer.send({ type: 'reject' }); } catch (e) {}
+                    setTimeout(() => { try { peer.conn.close(); } catch (e) {} }, 150);
+                    showToast('已拒绝 ' + label + ' 的加入请求');
+                    return;
+                }
+
+                peer.name = label;
+                peer.role = 'spectator';        // 默认只读，需房主显式授权后才能编辑
+                peer.lastSeen = Date.now();
+                collabPeers.push(peer);
+                collabRefreshPeerCount();
+                peer.send({ type: 'welcome', role: peer.role });
+                peer.send({ type: 'state', data: getData() });
+                peer.send({ type: 'chat-history', messages: chatHistory });
+                hostBroadcastMembers();
+                showToast(label + ' 已加入（旁观·只读）');
+            }
+
+            // V1.5.1：协作异常提示（3 秒内只提示一次，避免每次按键都弹）
+            let collabNoticeAt = 0;
+            function collabNoticeThrottled(text) {
+                const now = Date.now();
+                if (now - collabNoticeAt < 3000) return;
+                collabNoticeAt = now;
+                showToast(text);
+            }
+            function collabNoticeOversize(len) {
+                collabNoticeThrottled('协作数据过大（' + Math.round(len / 1024) + ' KB > 512 KB），本次未同步；请减少段落或字数');
+            }
+            function collabNoticeSend() {
+                collabNoticeThrottled('协作发送失败：连接可能已断开');
             }
 
             function collabBroadcast(obj, exceptPeer) {
@@ -4979,38 +6094,76 @@
                 updateChatToggle();
             }
 
-            // 接收消息统一入口
+            // 接收消息统一入口（含方向鉴权：kick/role/members/chat-history 只认房主指令）
             function collabHandleIncoming(peer, raw) {
+                if (typeof raw !== 'string') return;
+                if (raw.length > 524288) {   // 单条消息上限 512KB
+                    collabNoticeOversize(raw.length);
+                    return;
+                }
                 let msg;
                 try { msg = JSON.parse(raw); } catch (e) { return; }
                 if (!msg || typeof msg !== 'object') return;
                 peer.lastSeen = Date.now();
 
+                // 只有客端会收到房主的指令；房主不接受客端发来的控制类消息
+                const fromHost = (collabRole === 'guest');
+
                 if (msg.type === 'hello') {
                     peer.peerId = msg.id;
-                    peer.name = msg.name || '';
+                    peer.name = String(msg.name || '').slice(0, 24);
+                    if (peer.pending) {
+                        if (collabRole === 'host') collabAdmitPending(peer, peer.name);
+                        return;
+                    }
                     if (collabRole === 'host') hostBroadcastMembers();
                     return;
                 }
+
+                // 未通过审批的连接只允许发送 hello
+                if (peer.pending) return;
+
                 if (msg.type === 'state') {
-                    if (collabRole === 'host' && peer.role === 'spectator') return; // 旁观者无权提交
-                    lastEditTimes[peer.peerId || peer.id] = Date.now();
-                    applyRemoteState(msg.data || {});
                     if (collabRole === 'host') {
+                        if (peer.role === 'spectator') return;           // 旁观者无权提交
+                        lastEditTimes[peer.peerId || peer.id] = Date.now();
+                        applyRemoteState(msg.data || {});
                         saveToStorage();                 // 房主权威落盘
                         collabBroadcast(msg, peer);      // 转发给其他客端
+                    } else if (collabRole === 'guest') {
+                        applyRemoteState(msg.data || {}); // 客端只接受房主下发的状态
                     }
                     return;
                 }
                 if (msg.type === 'kick') {
+                    if (!fromHost) return;               // 防止客端伪造 kick 把房主踢出房间
                     handleKicked();
                     return;
                 }
                 if (msg.type === 'role') {
-                    collabSpectator = (msg.role === 'spectator');
+                    if (!fromHost) return;               // 防止客端伪造 role 锁死房主编辑
+                    // V1.5.2：只有明确收到 role='guest' 才解锁；role 字段缺失或取了别的值一律保持只读
+                    // （以前是 (msg.role === 'spectator')，一个不带 role 的指令就能把自己解锁）
+                    collabSpectator = (msg.role !== 'guest');
                     setSpectatorLock(collabSpectator);
                     collabRenderStatus();
                     showToast(collabSpectator ? '房主已将你设为旁观（只读）' : '房主已恢复你的编辑权限');
+                    return;
+                }
+                if (msg.type === 'welcome') {
+                    if (!fromHost) return;
+                    // V1.5.2：只有明确收到 role='guest' 才解锁；role 字段缺失或取了别的值一律保持只读
+                    // （以前是 (msg.role === 'spectator')，一个不带 role 的指令就能把自己解锁）
+                    collabSpectator = (msg.role !== 'guest');
+                    setSpectatorLock(collabSpectator);
+                    collabRenderStatus();
+                    showToast(collabSpectator ? '已加入房间（旁观·只读），等待房主授予编辑权限'
+                                              : '已加入房间，可协同编辑');
+                    return;
+                }
+                if (msg.type === 'reject') {
+                    if (!fromHost) return;
+                    guestExit('房主拒绝了你的加入请求');
                     return;
                 }
                 if (msg.type === 'ping') {
@@ -5027,11 +6180,13 @@
                     return;
                 }
                 if (msg.type === 'chat-history') {
+                    if (!fromHost) return;
                     chatHistory = (msg.messages || []).slice();
                     renderChatMessages();
                     return;
                 }
                 if (msg.type === 'members') {
+                    if (!fromHost) return;
                     remoteMembers = msg.members || [];
                     renderCollabBar();
                     renderCollabSidebar();
@@ -5058,40 +6213,122 @@
             }
 
             function applyRemoteState(data) {
+                // V1.5.1：结构异常的同步数据一律拒绝。以前一条 {data:null} / {} 就能把整个文档清空，
+                // 而且清空结果会被当成正常内容落盘、再转发给房间里其他成员 —— 不可撤销的数据毁坏。
+                if (!data || typeof data !== 'object' || !Array.isArray(data.sections)) {
+                    showToast('已忽略结构异常的协作数据（缺少 sections）');
+                    return;
+                }
+
+                const remoteSections = Array.isArray(data.sections) ? data.sections : [];
+                let incoming;
+                try {
+                    incoming = normalizeSections(remoteSections);   // V1.5：远端字段收敛 + 深拷贝
+                } catch (e) {
+                    // V1.5.5：畸形字段（例如 {content:{toString:null}}）会让收敛过程抛异常。
+                    // 以前异常发生在部分字段已经写入之后 —— 变成「半个导入」；这里直接拒绝。
+                    collabNoticeThrottled('远端数据格式异常，已忽略本次同步');
+                    return;
+                }
+                // 判断一段是否「有实质内容」：正文、字格开关、或任何真实音符。
+                const hasSubstance = function (list) {
+                    return (list || []).some(function (s) {
+                        if (s && s.content && s.content.trim()) return true;
+                        if (s && s.grid && s.grid.enabled) return true;
+                        return !!(s && s.jianpu && s.jianpu.lines &&
+                            s.jianpu.lines.some(function (l) { return l && l.notes && l.notes.length; }));
+                    });
+                };
+                // V1.5.2：收敛后一个有效段落都不剩（远端发了 [] 或 [null,null] 之类）时，一律拒绝而不是照单全收。
+                // 应用自身永远不会产生 0 段的文档（clearAll 也会留下 1 个空段），所以空文档只可能是异常负载；
+                // 以前它会真的清空本地文档、落盘并把空文档转发给房间里所有人。先存恢复点再保持不变。
+                // V1.5.3：这段判断必须在写任何字段之前 —— 校验放在元信息之后时，{sections:[]} 虽然不会清空段落，
+                // 却已经把标题/作词/作曲/灵感清成空串，且写进恢复点的是「远端空元信息 + 本地旧段落」的混合体。
+                if (incoming.length === 0 || (!hasSubstance(incoming) && hasSubstance(state.sections))) {
+                    try { localStorage.setItem('lyrics_app_data_v6_lastgood', JSON.stringify(getData())); } catch (e) { /* ignore */ }
+                    // V1.5.5：空文档保护以前只认「收敛后 0 段」，于是 {"sections":[{}]} / [[1,2]] / [null,{}]
+                    // 这类「归一化出 1 个默认空段」的负载会绕过它：标题/作词/作曲/灵感与全部歌词被静默换掉、
+                    // 既不提示也不写恢复点，随后自动存档落盘 —— 刷新之后不可逆（复核方 F-01）。
+                    // 现在只要「远端一个实质段落都没有、而本地有」，就一律拒绝并保留恢复点。
+                    showToast(incoming.length === 0
+                        ? '远端发来空文档/无效文档，已忽略（原内容已存入恢复点）'
+                        : '远端发来没有内容的文档，已忽略（原内容已存入恢复点）');
+                    return;
+                }
+
+                // V1.5.5：远端内容相对本地大幅缩水（例如一条只带一个短段的负载）时，应用之前先存恢复点 ——
+                // 这类覆盖无法与「对端真的删掉了大部分内容」区分，只能保证原稿还能取回。
+                const remoteLen = incoming.reduce(function (n, s) { return n + (s.content || '').length; }, 0);
+                const localLen = state.sections.reduce(function (n, s) { return n + (s.content || '').length; }, 0);
+                if (localLen > 0 && remoteLen < localLen * 0.5) {
+                    try { localStorage.setItem('lyrics_app_data_v6_lastgood', JSON.stringify(getData())); } catch (e) { /* ignore */ }
+                    showToast('远端内容比本地少很多，已先存入恢复点');
+                }
+
+                // 负载有效之后才应用元信息
                 collabSetInputUnlessFocused(titleEl, data.title || '');
                 collabSetInputUnlessFocused(lyricistEl, data.lyricist || '');
                 collabSetInputUnlessFocused(composerEl, data.composer || '');
                 collabSetInputUnlessFocused(inspirationText, data.inspiration || '');
 
-                const remoteSections = Array.isArray(data.sections) ? data.sections : [];
+                // V1.6.1：全曲调号/拍号随协作同步（远端若是旧版，仍从其每段 jianpu 里上收）
+                const remoteSig = adoptLegacySongSig(remoteSections);
+                const nextKey = jpValidKey(data.key) || remoteSig.key || 'C';
+                const nextTime = jpValidTime(data.time) || remoteSig.time || '4/4';
+                const sigChanged = (nextKey !== state.key) || (nextTime !== state.time);
+                state.key = nextKey;
+                state.time = nextTime;
+                syncSongSigInputs();
+
+                // 正在编辑的那一段（文本框 / 字格 / 音符格 / 歌词格）以本地为准，三条路径都要遵守
+                const snapFocus = (typeof captureEditorFocus === 'function') ? captureEditorFocus() : null;
                 const focusedTa = (document.activeElement && document.activeElement.classList &&
                     document.activeElement.classList.contains('section-textarea')) ? document.activeElement : null;
-                const focusedId = focusedTa ? focusedTa.dataset.id : null;
+                const focusedId = snapFocus ? snapFocus.id : (focusedTa ? focusedTa.dataset.id : null);
+                const sameCfg = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
 
-                // 结构是否变化（增删/类型变化/顺序变化）→ 需全量重渲染
-                let structuralChange = remoteSections.length !== state.sections.length;
-                if (!structuralChange) {
-                    for (let i = 0; i < remoteSections.length; i++) {
-                        const r = remoteSections[i], c = state.sections[i];
-                        if (r.id !== c.id || r.type !== c.type) { structuralChange = true; break; }
+                // V1.5：需要重建 DOM 的情况 —— 结构变化，或 字格/简谱 配置变化（三种模式都要同步）
+                // V1.6.1：全曲拍号变了也必须重建（行内小节状态/汇总是按拍号算出来的）
+                let needRender = sigChanged || incoming.length !== state.sections.length;
+                if (!needRender) {
+                    for (let i = 0; i < incoming.length; i++) {
+                        const r = incoming[i], c = state.sections[i];
+                        if (r.id !== c.id || r.type !== c.type ||
+                            !sameCfg(r.grid, c.grid) || !sameCfg(r.jianpu, c.jianpu)) { needRender = true; break; }
                     }
                 }
 
-                if (structuralChange) {
-                    state.sections = remoteSections.map(s => ({
-                        id: s.id || generateId(),
-                        type: s.type || DEFAULT_TYPE,
-                        content: s.content || '',
-                    }));
-                    renderSections();
+                // V1.5：字格 / 简谱模式下，正文变化同样要立刻重建 —— 否则格子显示的还是旧文本，
+                // 本地下一次键入会把对端刚发来的正文顶掉。正在输入的那一段仍以本地为准（与文本模式一致）。
+                if (!needRender) {
+                    const snapCfg = captureEditorFocus();
+                    const focusedModeId = (snapCfg && snapCfg.kind !== 'textarea') ? snapCfg.id : null;
+                    for (let i = 0; i < incoming.length; i++) {
+                        const r = incoming[i], c = state.sections[i];
+                        const modeOn = !!(r.grid && r.grid.enabled) || !!(r.jianpu && r.jianpu.enabled);
+                        if (modeOn && r.content !== c.content && r.id !== focusedModeId) { needRender = true; break; }
+                    }
+                }
+
+                if (needRender) {
+                    // 重建也不能把「正在输入的那一段」改成远端的版本（与下面的快速路径同一策略）
+                    const keepId = snapFocus ? snapFocus.id : null;
+                    const localKeep = keepId ? state.sections.find(s => s.id === keepId) : null;
+                    const keepContent = localKeep ? localKeep.content : null;
+                    state.sections = incoming;
+                    if (keepId && keepContent != null) {
+                        const mine = state.sections.find(s => s.id === keepId);
+                        if (mine && mine.content !== keepContent) mine.content = keepContent;
+                    }
+                    renderSections();      // renderSections 内部会捕获并恢复光标
                     bindAutoResize();
                     updateStats();
                     return;
                 }
 
-                // 结构未变：只同步文本
-                for (let i = 0; i < remoteSections.length; i++) {
-                    const r = remoteSections[i], c = state.sections[i];
+                // 结构未变：只同步文本（正在输入的那一段以本地为准，避免抢光标）
+                for (let i = 0; i < incoming.length; i++) {
+                    const r = incoming[i], c = state.sections[i];
                     if (r.content !== c.content && r.id !== focusedId) {
                         c.content = r.content;
                         const ta = container.querySelector('.section-textarea[data-id="' + r.id + '"]');
@@ -5102,7 +6339,7 @@
             }
 
             // ================================================================
-            //  传输 A：PeerJS 快速模式（6 位短码，按需加载库）
+            //  传输 A：PeerJS 快速模式（8 位房间码，按需加载库）
             // ================================================================
 
             function loadPeerJs() {
@@ -5117,8 +6354,15 @@
             }
 
             function collabGenerateCode(len) {
-                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 去掉易混淆字符
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 去掉易混淆字符，共 32 个
                 let out = '';
+                // 优先使用密码学安全随机源：Math.random() 可预测，不应拿来生成房间码
+                if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+                    const buf = new Uint8Array(len);
+                    window.crypto.getRandomValues(buf);
+                    for (let i = 0; i < len; i++) out += chars[buf[i] % chars.length]; // 256 % 32 === 0，无取模偏置
+                    return out;
+                }
                 for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
                 return out;
             }
@@ -5140,11 +6384,15 @@
                 let peer = null;
                 conn.on('open', () => {
                     clearConnecting();
-                    peer = collabAddPeer(conn);
-                    peer.send({ type: 'hello', id: myPeerId, name: myName });
                     if (collabRole === 'host') {
-                        peer.send({ type: 'state', data: getData() });
-                        peer.send({ type: 'chat-history', messages: chatHistory });
+                        // 房主端：先把连接挂起，等对方 hello 后由房主确认放行
+                        peer = collabCreatePeer(conn, 'spectator');
+                        peer.pending = true;
+                        collabPending.push(peer);
+                        peer.pendingTimer = setTimeout(() => collabAdmitPending(peer, peer.name), 3000);
+                    } else {
+                        peer = collabAddPeer(conn, 'guest');
+                        peer.send({ type: 'hello', id: myPeerId, name: myName });
                     }
                 });
                 conn.on('data', (data) => { if (peer) collabHandleIncoming(peer, data); });
@@ -5156,7 +6404,7 @@
                 if (collabRole) { clearConnecting(); showToast('已在协作中，请先断开'); return; }
                 try { await loadPeerJs(); } catch (e) { clearConnecting(); showToast(e.message); return; }
 
-                const code = collabGenerateCode(6);
+                const code = collabGenerateCode(8);
                 const peerId = 'vcp-' + code;
 
                 peerJsInstance = new Peer(peerId, { debug: 1 });
@@ -5217,11 +6465,15 @@
             function collabWireDataChannel(dc) {
                 let peer = null;
                 dc.onopen = () => {
-                    peer = collabAddPeer(dc);
-                    peer.send({ type: 'hello', id: myPeerId, name: myName });
                     if (collabRole === 'host') {
-                        peer.send({ type: 'state', data: getData() });
-                        peer.send({ type: 'chat-history', messages: chatHistory });
+                        // 房主端：先把连接挂起，等对方 hello 后由房主确认放行
+                        peer = collabCreatePeer(dc, 'spectator');
+                        peer.pending = true;
+                        collabPending.push(peer);
+                        peer.pendingTimer = setTimeout(() => collabAdmitPending(peer, peer.name), 3000);
+                    } else {
+                        peer = collabAddPeer(dc, 'guest');
+                        peer.send({ type: 'hello', id: myPeerId, name: myName });
                     }
                 };
                 dc.onmessage = (e) => { if (peer) collabHandleIncoming(peer, e.data); };
@@ -5285,6 +6537,11 @@
 
             function collabDisconnect() {
                 const wasGuest = (collabRole === 'guest');
+                collabPending.forEach(p => {
+                    if (p.pendingTimer) clearTimeout(p.pendingTimer);
+                    try { p.conn.close(); } catch (e) {}
+                });
+                collabPending = [];
                 collabPeers.forEach(p => { try { p.conn.close(); } catch (e) {} });
                 collabPeers = [];
                 if (peerJsInstance) { try { peerJsInstance.destroy(); } catch (e) {} peerJsInstance = null; }
@@ -5422,6 +6679,11 @@
                 if (collabBroadcastTimer) { clearTimeout(collabBroadcastTimer); collabBroadcastTimer = null; }
                 if (peerJsInstance) { try { peerJsInstance.destroy(); } catch (e) {} peerJsInstance = null; }
                 if (manualGuestPC) { try { manualGuestPC.close(); } catch (e) {} manualGuestPC = null; }
+                collabPending.forEach(p => {
+                    if (p.pendingTimer) clearTimeout(p.pendingTimer);
+                    try { p.conn.close(); } catch (e) {}
+                });
+                collabPending = [];
                 collabPeers.forEach(p => { try { p.conn.close(); } catch (e) {} });
                 collabPeers = [];
                 collabRenderStatus();
@@ -5448,6 +6710,10 @@
                 [titleEl, lyricistEl, composerEl, inspirationText].forEach(el => { if (el) el.disabled = lock; });
                 container.querySelectorAll('.section-textarea').forEach(el => { el.disabled = lock; });
                 container.querySelectorAll('.section-toolbar .btn, .section-toolbar select').forEach(el => { el.disabled = lock; });
+                // 字格 / 简谱的单元格、字格设置 chip 与行内按钮由渲染时决定 disabled，角色中途变化必须在这里补锁
+                container.querySelectorAll('.zg-cell, .zg-config-chip, .zg-row-del, .jp-note-input, .jp-lyric-cell, .jp-add-note, .jp-add-bar, .jp-row-del').forEach(el => { el.disabled = lock; });
+                // 字格设置浮层是点击 chip 之后才创建的，会漏掉这次上锁；降级时把已经打开的浮层直接关掉
+                if (lock) { const pop = document.querySelector('.zg-popover'); if (pop) pop.remove(); }
                 if (addSectionBtn) addSectionBtn.disabled = lock;
                 [importBtn, importTextBtn, clearBtn].forEach(el => { if (el) el.disabled = lock; });
                 // 本地文件管理按钮权限控制
@@ -5850,11 +7116,1375 @@
             collabRenderStatus();
 
             // ================================================================
+            //  简谱词曲同步（V1.5 引入 · V1.6 增强）
+            //  数据模型： section.jianpu = { enabled, key:'C', time:'4/4', lines:[ { notes:['1','2',"3'",'|','-'] } ] }
+            //   · notes[] 与 content 的“行”按 index 对齐（第 k 行旋律 ↔ 第 k 行歌词）
+            //   · 行内：一个发声音符格 ↔ 一个歌词格，逐列对齐；小节线 | / 延音 - / 休止 0 占列但不吃歌词
+            //  音符记号（可直接键入）： 1-7 音级 · 0 休止 · ' 高八度 · , 低八度 · - 延音 · | 小节线
+            //  时值后缀（V1.6）：_ _ _ 八/十六/三十二分 · :1 全 :2 二分 :4 四分 :8 八分 :16 十六 :32 三二
+            //   · 附点 . / 双附点 .. · n 连音 tN（如 :8t3 = 八分三连音）；缺省即四分音符
+            //  与字格一致的原则：任何情况下都不静默丢弃已写内容，超出的字/音符一律显式标出
+            // ================================================================
+
+            const JP_MAX_TOKEN = 10;             // 单个音符格能键入的最大字符数（含时值后缀）
+            const JP_MAX_STORED_TOKEN = 64;      // 存档/协作/导入里已有记号的长度兜底（不丢弃内容）
+            const APP_VERSION = '1.6';
+
+            // 时值表：base 为全音符分母（1=全 · 2=二分 · 4=四分 · 8=八分 · 16=十六分 · 32=三十二分）
+            const JP_BASE_BEATS = { 1: 4, 2: 2, 4: 1, 8: 0.5, 16: 0.25, 32: 0.125 };
+            const JP_BASE_LABEL = { 1: '全音符', 2: '二分音符', 4: '四分音符', 8: '八分音符', 16: '十六分音符', 32: '三十二分音符' };
+            const JP_BASE_LETTER = { 1: 'o', 2: 'h', 4: 'q', 8: 'e', 16: 's', 32: 't' };
+            const JP_BASE_VALUE = { 1: 1, 2: 2, 4: 4, 8: 8, 16: 16, 32: 32 };   // 供 UI 顺序
+            const JP_KEYS = ['C', '#C/bD', 'D', '#D/bE', 'E', 'F', '#F/bG', 'G', '#G/bA', 'A', '#A/bB', 'B'];
+            const JP_TIMES = ['2/4', '3/4', '4/4', '6/8', '2/2', '3/8', '9/8', '12/8', '5/4', '7/8'];
+            const JP_EPS = 1e-6;
+
+            // ===== 全曲调号 / 拍号（V1.6.1：由「每段设置」提升为「全曲设置」）=====
+            // 一首歌只有一个调号与一个拍号，因此它们不再是段落属性，而是 state.key / state.time，
+            // 与歌曲标题、作词、作曲同级（见页面顶部「歌曲信息」栏）。
+            // 旧的每段 section.jianpu.key / .time 在载入时上收（见 adoptLegacySongSig），段落里不再保存。
+            // 合法性：只做「形态」校验（宽松），既挡住注入/畸形值，也不把列表外的稀有记号一刀切掉。
+            // 下拉里若没有该值，由 ensureSelectOption 临时补一个选项 —— 保证下拉永远不空。
+            function jpValidKey(k) {
+                return (typeof k === 'string' && /^[#bA-G\/]{1,8}$/.test(k)) ? k : null;
+            }
+            function jpValidTime(t) {
+                return (typeof t === 'string' && /^\d{1,2}\/\d{1,2}$/.test(t)) ? t : null;
+            }
+            function jpGlobalKey() { return (state && jpValidKey(state.key)) || 'C'; }
+            function jpGlobalTime() { return (state && jpValidTime(state.time)) || '4/4'; }
+
+            // 把旧数据里「每段的调号/拍号」上收成全曲设置（取第一个合法值）
+            function adoptLegacySongSig(list) {
+                let key = '', time = '';
+                (Array.isArray(list) ? list : []).forEach(function (s) {
+                    if (!s || !s.jianpu) return;
+                    if (!key) key = jpValidKey(s.jianpu.key) || '';
+                    if (!time) time = jpValidTime(s.jianpu.time) || '';
+                });
+                return { key: key, time: time };
+            }
+
+            // 全曲调号/拍号下拉：选项与简谱模块共用同一份常量表，避免两处各写一份而对不上
+            function buildSongSigSelects() {
+                if (songKeyEl && !songKeyEl.options.length) {
+                    songKeyEl.innerHTML = JP_KEYS.map(k => `<option value="${escapeAttr(k)}">${escapeAttr(k)}</option>`).join('');
+                }
+                if (songTimeEl && !songTimeEl.options.length) {
+                    songTimeEl.innerHTML = JP_TIMES.map(t => `<option value="${escapeAttr(t)}">${escapeAttr(t)}</option>`).join('');
+                }
+                syncSongSigInputs();
+            }
+
+            // 下拉里若还没有该值就补一个（导入/协作可能带来列表外的调号或拍号，不能让下拉空掉）
+            function ensureSelectOption(sel, value) {
+                if (!sel || !value) return;
+                for (let i = 0; i < sel.options.length; i++) {
+                    if (sel.options[i].value === value) return;
+                }
+                const opt = document.createElement('option');
+                opt.value = value;
+                opt.textContent = value;
+                sel.appendChild(opt);
+            }
+
+            // 让下拉与 state 保持一致（载入 / 导入 / 协作同步后都要调）
+            function syncSongSigInputs() {
+                const k = jpGlobalKey();
+                const t = jpGlobalTime();
+                if (songKeyEl) { ensureSelectOption(songKeyEl, k); songKeyEl.value = k; }
+                if (songTimeEl) { ensureSelectOption(songTimeEl, t); songTimeEl.value = t; }
+            }
+
+            // 全曲调号/拍号变更：写回 state 并整篇重渲染（小节状态、行内汇总都按新拍号重算）
+            function onSongSigChange() {
+                const k = jpValidKey(songKeyEl && songKeyEl.value);
+                const t = jpValidTime(songTimeEl && songTimeEl.value);
+                if (k) state.key = k;
+                if (t) state.time = t;
+                syncSongSigInputs();
+                renderSections();
+                updateStats();
+                scheduleSave();
+            }
+
+            function ensureJianpu(section) {
+                if (!section.jianpu) section.jianpu = { enabled: false, lines: [] };
+                if (!Array.isArray(section.jianpu.lines)) section.jianpu.lines = [];
+                // V1.6.1：调号/拍号已提升为全曲设置；段落里若还残留旧值就地清掉，避免两处数据打架
+                if ('key' in section.jianpu) delete section.jianpu.key;
+                if ('time' in section.jianpu) delete section.jianpu.time;
+                return section.jianpu;
+            }
+
+            function jpContentLines(section) {
+                return (section.content || '').split('\n');
+            }
+
+            function jpGetLine(section, index) {
+                const jp = ensureJianpu(section);
+                if (!jp.lines[index]) jp.lines[index] = { notes: [] };
+                if (!Array.isArray(jp.lines[index].notes)) jp.lines[index].notes = [];
+                return jp.lines[index];
+            }
+
+            // n 连音时值系数：3 连音×2/3 · 5 连音×4/5 · 6 连音×4/6 · 7 连音×4/7 …（2/4/8 连音=常规）
+            function jpTupletFactor(n) {
+                n = +n;
+                if (!n || n < 2) return 1;
+                if ((n & (n - 1)) === 0) return 1;
+                let ref = 1;
+                while (ref * 2 < n) ref *= 2;
+                return ref / n;
+            }
+
+            // 由 基底 + 附点 + 连音 求拍数（四分音符 = 1 拍）
+            function jpBeatsOf(base, dots, tuplet) {
+                let beats = JP_BASE_BEATS[base] || 1;
+                if (dots === 1) beats *= 1.5;
+                else if (dots >= 2) beats *= 1.75;
+                beats *= jpTupletFactor(tuplet);
+                return Math.round(beats * 1000) / 1000;
+            }
+
+            // 值部分（:N 或 下划线）→ 基底
+            function jpBaseFromValuePart(vp) {
+                if (!vp) return 4;
+                const mm = /^:(\d+)$/.exec(vp);
+                if (mm && JP_BASE_BEATS[+mm[1]]) return +mm[1];
+                const u = (String(vp).match(/_/g) || []).length;
+                if (u) return Math.min(32, Math.pow(2, 2 + u));
+                return 4;
+            }
+
+            // 把后缀字符串拆成 { valuePart, dots, tuplet, valid }
+            function jpSplitSuffix(sfx) {
+                sfx = String(sfx == null ? '' : sfx);
+                if (sfx === '') return { valuePart: '', dots: 0, tuplet: 0, valid: true };
+                let m = /^((?::\d+)|(?:_+))?(\.{0,2})?(?:t(\d{1,2}))?$/.exec(sfx);
+                if (!m || (m[0] !== sfx)) return null;
+                return { valuePart: m[1] || '', dots: m[2] ? m[2].length : 0, tuplet: m[3] ? +m[3] : 0, valid: true };
+            }
+
+            // 解析单个音符记号 → 结构（kind: bar / hold / note / empty / invalid）
+            function jpSplitToken(token) {
+                const t = String(token == null ? '' : token);
+                const blank = { raw: t, digit: '', up: 0, down: 0, base: 4, dots: 0, tuplet: 0, beats: 0 };
+                if (t === '|') return Object.assign({}, blank, { kind: 'bar', beats: 0 });
+                if (t === '') return Object.assign({}, blank, { kind: 'empty', beats: 0 });
+                if (t.charAt(0) === '-') {
+                    const m = /^(-)((?::\d+)|(?:_+))?(\.{0,2})?(?:t(\d{1,2}))?$/.exec(t);
+                    if (!m) return Object.assign({}, blank, { kind: 'invalid', beats: 1 });
+                    const base = jpBaseFromValuePart(m[2] || '');
+                    const dots = m[3] ? m[3].length : 0;
+                    const tuplet = m[4] ? +m[4] : 0;
+                    return { raw: t, kind: 'hold', digit: '', up: 0, down: 0, base: base, dots: dots, tuplet: tuplet, beats: jpBeatsOf(base, dots, tuplet) };
+                }
+                const m = /^([0-7])((?:'+)|(?:,+))?((?::\d+)|(?:_+))?(\.{0,2})?(?:t(\d{1,2}))?$/.exec(t);
+                if (!m) return Object.assign({}, blank, { kind: 'invalid', beats: 1 });
+                const oct = m[2] || '';
+                const base = jpBaseFromValuePart(m[3] || '');
+                const dots = m[4] ? m[4].length : 0;
+                const tuplet = m[5] ? +m[5] : 0;
+                return {
+                    raw: t, kind: 'note', digit: m[1],
+                    up: oct && oct[0] === "'" ? oct.length : 0,
+                    down: oct && oct[0] === ',' ? oct.length : 0,
+                    base: base, dots: dots, tuplet: tuplet, beats: jpBeatsOf(base, dots, tuplet),
+                };
+            }
+
+            // 兼容旧调用方（渲染类名等）：保留 .bar/.hold/.empty/.valid/.up/.down/.under/.digit
+            function jpTokenInfo(token) {
+                const s = jpSplitToken(token);
+                return {
+                    raw: String(token == null ? '' : token),
+                    bar: s.kind === 'bar',
+                    hold: s.kind === 'hold',
+                    empty: s.kind === 'empty',
+                    valid: s.kind === 'note' || s.kind === 'hold' || s.kind === 'bar',
+                    digit: s.digit,
+                    up: s.up, down: s.down,
+                    under: s.base === 8 ? 1 : s.base === 16 ? 2 : s.base === 32 ? 3 : 0,
+                    beats: s.beats, base: s.base, dots: s.dots, tuplet: s.tuplet,
+                };
+            }
+
+            function jpTokenBeats(token) {
+                return jpSplitToken(token).beats;
+            }
+
+            // 是否占用歌词位：小节线 / 延音 / 休止 不占（休止与延音不应把歌词往后挤）
+            function jpConsumesLyric(token) {
+                const s = jpSplitToken(token);
+                if (s.kind === 'bar' || s.kind === 'hold') return false;
+                if (s.kind === 'note' && s.digit === '0') return false;
+                return true;
+            }
+
+            // 时值后缀 → 规范字符串
+            function jpSuffixFrom(base, dots, tuplet) {
+                dots = Math.max(0, Math.min(2, dots | 0));
+                tuplet = tuplet > 1 ? (tuplet | 0) : 0;
+                let s = '';
+                if (base === 1 || base === 2) s = ':' + base;
+                else if (base === 8 || base === 16 || base === 32) s = (dots || tuplet) ? (':' + base) : '_'.repeat(Math.round(Math.log2(base / 4)));
+                else s = '';
+                if (dots) s += '.'.repeat(dots);
+                if (tuplet) s += 't' + tuplet;
+                return s;
+            }
+
+            // 时值角标文字（简短字母码：o 全 · h 二分 · q 四分 · e 八分 · s 十六 · t 三二）
+            function jpBadgeText(base, dots, tuplet) {
+                let t = JP_BASE_LETTER[base] || 'q';
+                if (dots === 1) t += '.';
+                else if (dots >= 2) t += '..';
+                if (tuplet > 1) t += tuplet;
+                return t;
+            }
+
+            // 拍数 → 简短标签（½ ¼ ⅛ ⅓ ⅔ 1½ …）
+            function jpBeatsLabel(beats) {
+                const fr = {
+                    0.125: '⅛', 0.25: '¼', 0.375: '⅜', 0.5: '½', 0.625: '⅝', 0.75: '¾', 0.875: '⅞',
+                    0.333: '⅓', 0.667: '⅔', 0.166: '⅙', 0.833: '⅚',
+                };
+                const r = Math.round(beats * 1000) / 1000;
+                const whole = Math.floor(r + 1e-6);
+                let frac = Math.round((r - whole) * 1000) / 1000;
+                let fs = '';
+                if (frac > 1e-6) fs = fr[frac] || ('' + frac).replace(/^0/, '');
+                if (whole && fs) return whole + fs;
+                if (whole) return '' + whole;
+                return fs || '0';
+            }
+
+            // 手动键入用：所见即所得 —— 非法记号原样保留下来标红（不静默丢弃、不偷偷改写）。
+            // 长度由输入框 maxlength 与这里共同兜住；渲染一律走 escapeAttr，注入不了。
+            // 例：8 → 8（标红）；11 → 11（标红）；ab → ab（标红）。
+            function jpRawToken(raw) {
+                return String(raw == null ? '' : raw).slice(0, JP_MAX_TOKEN);
+            }
+
+            // 存档/协作/导入里已有的音符记号：原样保留（同样只做长度兜底），保证不同端看到同一个值。
+            function jpStoredToken(raw) {
+                return String(raw == null ? '' : raw).slice(0, JP_MAX_STORED_TOKEN);
+            }
+
+            // 输入清洗：只保留记号允许的字符，并收敛成「空」或「一个合法记号」。
+            // 例：11 → 1 ；1'2 → 1' ；|- → | ；'''' → （空）；xyz1 → 1
+            function jpSanitize(raw) {
+                const s = String(raw == null ? '' : raw).replace(/[^0-7'_,\-|:t.]/g, '').slice(0, JP_MAX_TOKEN);
+                if (s === '' || jpTokenInfo(s).valid) return s;
+                const m = /^-?[0-7]?(?:'+|,+)?(?::(?:1|2|4|8|16|32)|_{0,3})?(?:\.{0,2})?(?:t\d{0,2})?/.exec(s);   // 从第一个音级起取一个完整记号
+                if (m && m[0] && jpTokenInfo(m[0]).valid) return m[0];
+                const m2 = /[0-7](?:'+|,+)?(?::(?:1|2|4|8|16|32)|_{0,3})?(?:\.{0,2})?(?:t\d{1,2})?/.exec(s);
+                if (m2) return m2[0];
+                if (s.indexOf('|') >= 0) return '|';
+                if (s.indexOf('-') >= 0) return '-';
+                return '';
+            }
+
+            // 占用歌词位的「实音符」数（空槽 / 小节线 / 延音 / 休止不计），用于与歌词字数比对
+            function jpNoteCount(notes) {
+                return (Array.isArray(notes) ? notes : []).filter(t => {
+                    const s = String(t == null ? '' : t);
+                    return s !== '' && jpConsumesLyric(s);
+                }).length;
+            }
+
+            // 拍号 → 每小节拍数（以四分音符 = 1 拍）
+            function jpTimeBeats(time) {
+                const m = /^(\d{1,2})\s*\/\s*(\d{1,2})$/.exec(String(time || '4/4'));
+                if (!m) return 4;
+                const num = +m[1], den = +m[2];
+                if (!num || !den) return 4;
+                return num * (4 / den);
+            }
+
+            // 把一行音符按小节线切成小节；返回 { segments:[{startIdx,endIdx,beats,barIdx}], trailing:{...} }
+            function jpMeasureInfo(notes) {
+                notes = Array.isArray(notes) ? notes : [];
+                const segments = [];
+                let start = 0;
+                for (let i = 0; i < notes.length; i++) {
+                    if (notes[i] === '|') {
+                        let b = 0;
+                        for (let k = start; k < i; k++) b += jpTokenBeats(notes[k]);
+                        segments.push({ startIdx: start, endIdx: i, beats: Math.round(b * 1000) / 1000, barIdx: i });
+                        start = i + 1;
+                    }
+                }
+                let b = 0;
+                for (let k = start; k < notes.length; k++) b += jpTokenBeats(notes[k]);
+                return { segments: segments, trailing: { startIdx: start, endIdx: notes.length, beats: Math.round(b * 1000) / 1000 } };
+            }
+
+            // ---- 渲染 ----
+
+            function jpDurTitle(s) {
+                let label = JP_BASE_LABEL[s.base] || '四分音符';
+                if (s.dots === 1) label = '附点' + label;
+                else if (s.dots >= 2) label = '双附点' + label;
+                if (s.tuplet > 1) label += '（' + s.tuplet + ' 连音）';
+                return label + ' · ' + jpBeatsLabel(s.beats) + ' 拍';
+            }
+
+            // 谱面字形（V1.6.2）：按实际简谱的排法画一个音符 ——
+            //   高八度点 / 数字（右侧附点）· 连音数字 / 时值下划线 / 低八度点
+            // 四行行高固定（见 .jp-glyph），所以同一行里数字总落在同一条基线上，有没有八度点都不会高低不齐。
+            function jpGlyphHtml(token) {
+                const s = jpSplitToken(token);
+                const k = s.kind;
+                if (k === 'invalid') return '';   // 非法记号不画字形，交给编辑框把原文标红显示
+                const dotsHtml = function (n) {
+                    let out = '';
+                    for (let i = 0; i < Math.min(n || 0, 3); i++) out += '<i></i>';
+                    return out;
+                };
+                const tup = ((k === 'note' || k === 'hold') && s.tuplet > 1)
+                    ? '<span class="jp-g-tup">' + s.tuplet + '</span>' : '';
+                let body = '';
+                if (k === 'bar') {
+                    body = '<span class="jp-g-bar"></span>';
+                } else if (k === 'hold') {
+                    body = '<span class="jp-g-hold"></span>';
+                } else if (k === 'empty') {
+                    body = '<span class="jp-g-empty"></span>';
+                } else {
+                    let dots = '';
+                    for (let i = 0; i < Math.min(s.dots, 2); i++) dots += '<span class="jp-g-dot"></span>';
+                    body = '<span class="jp-g-body"><span class="jp-g-digit">' + escapeAttr(s.digit) + '</span>' + dots + '</span>';
+                }
+                let uline = '';
+                const un = k === 'note' || k === 'hold'
+                    ? (s.base === 8 ? 1 : s.base === 16 ? 2 : s.base === 32 ? 3 : 0) : 0;
+                if (un) {
+                    let bars = '';
+                    for (let i = 0; i < un; i++) bars += '<i></i>';
+                    uline = '<span class="jp-g-uline">' + bars + '</span>';
+                }
+                const top = (k === 'bar')
+                    ? '<span class="jp-g-top"></span>'
+                    : '<span class="jp-g-top"><span class="jp-g-oct">' + dotsHtml(s.up) + '</span>' + tup + '</span>';
+                const bot = (k === 'bar') ? '' : '<span class="jp-g-obot">' + dotsHtml(s.down) + '</span>';
+                return '<span class="jp-glyph" aria-hidden="true">' + top + body + uline + bot + '</span>';
+            }
+
+            function buildJpNoteCell(token, pos, dis, opts) {
+                opts = opts || {};
+                const s = jpSplitToken(token);
+                const filled = !!(token && String(token).length);
+                const cls = ['jp-note'];
+                if (s.kind === 'bar') cls.push('jp-is-bar');
+                if (s.kind === 'hold') cls.push('jp-is-hold');
+                if (s.kind === 'invalid') cls.push('jp-invalid');
+                if (dis) cls.push('jp-locked');
+                const val = (token === '' || token == null) ? '' : String(token);
+                // 谱面字形 + 一层铺满整格的透明编辑框；角标/删除键都是绝对定位，必须排在最后（否则会被编辑框盖住）
+                let html = jpGlyphHtml(token)
+                    + `<input type="text" class="jp-note-input" data-pos="${pos}" value="${escapeAttr(val)}" maxlength="${JP_MAX_TOKEN}"${dis} />`;
+
+                if (s.kind === 'bar') {
+                    if (opts.status) html += `<span class="jp-bar-dot ${opts.status}"></span>`;
+                    if (opts.tie) html += `<svg class="jp-tie-arc" viewBox="0 0 40 12" preserveAspectRatio="none"><path d="M3 10 Q20 0 37 10"/></svg>`;
+                } else if (s.kind === 'note' || s.kind === 'hold') {
+                    html += `<button class="jp-dur-badge" data-pos="${pos}" title="时值：${jpDurTitle(s)}"${dis}>${jpBadgeText(s.base, s.dots, s.tuplet)}</button>`;
+                }
+                if (filled) {
+                    html += `<button class="jp-del-note" data-pos="${pos}" title="删除该${s.kind === 'bar' ? '小节线' : '音符格'}（歌词保留）"${dis}>✕</button>`;
+                }
+                const title = opts.title ? ` title="${escapeAttr(opts.title)}"` : '';
+                return `<div class="${cls.join(' ')}" data-pos="${pos}"${title}>${html}</div>`;
+            }
+
+            function buildJpRow(section, lineIndex, dis) {
+                const lines = jpContentLines(section);
+                const text = lines[lineIndex] == null ? '' : lines[lineIndex];
+                const chars = Array.from(text);
+                const expected = jpTimeBeats(jpGlobalTime());   // V1.6.1：每小节应有拍数取自全曲拍号
+                const notes = jpGetLine(section, lineIndex).notes.slice();
+                if (!notes.length) notes.push('');   // 空行也给一个音符格，便于直接开写
+
+                const meas = jpMeasureInfo(notes);
+                const barStatus = {};   // barIdx → 'ok' | 'under' | 'over'
+                meas.segments.forEach(seg => {
+                    const d = Math.round((seg.beats - expected) * 1000) / 1000;
+                    barStatus[seg.barIdx] = Math.abs(d) < JP_EPS ? 'ok' : (d < 0 ? 'under' : 'over');
+                });
+
+                let notesHtml = '';
+                let lyricsHtml = '';
+                let lyricIdx = 0;
+                notes.forEach((token, k) => {
+                    let opts = null;
+                    if (jpSplitToken(token).kind === 'bar') {
+                        const prev = k > 0 ? jpSplitToken(notes[k - 1]) : null;
+                        const next = k < notes.length - 1 ? jpSplitToken(notes[k + 1]) : null;
+                        const tie = !!(prev && (prev.kind === 'note' || prev.kind === 'hold') && next && next.kind === 'hold');
+                        const seg = meas.segments.find(x => x.barIdx === k);
+                        const title = seg ? ('小节 ' + jpBeatsLabel(seg.beats) + ' / ' + jpBeatsLabel(expected) + ' 拍') : '小节线';
+                        opts = { status: barStatus[k] || null, tie: tie, title: title };
+                    }
+                    notesHtml += buildJpNoteCell(token, k, dis, opts);
+                    if (jpConsumesLyric(token)) {
+                        const ch = chars[lyricIdx] !== undefined ? chars[lyricIdx] : '';
+                        lyricsHtml += `<input type="text" class="jp-lyric-cell${ch ? ' has-val' : ''}" data-pos="${lyricIdx}" value="${escapeAttr(ch)}" placeholder="词"${dis} />`;
+                        lyricIdx++;
+                    } else {
+                        // 小节线 / 延音 / 休止：占列但不吃歌词（否则补零、延音会把歌词整体挤错位）
+                        lyricsHtml += '<div class="jp-lyric-gap"></div>';
+                    }
+                });
+
+                // 歌词比音符多出来的字：单独一行展示并高亮，绝不吞掉
+                let overflowHtml = '';
+                if (chars.length > lyricIdx) {
+                    let cellsHtml = '';
+                    for (let k = lyricIdx; k < chars.length; k++) {
+                        cellsHtml += `<input type="text" class="jp-lyric-cell jp-lyric-extra" data-pos="${k}" value="${escapeAttr(chars[k])}" placeholder="词"${dis} />`;
+                    }
+                    overflowHtml = `<div class="jp-lyric-over" title="歌词比音符多 ${chars.length - lyricIdx} 字">${cellsHtml}</div>`;
+                }
+
+                // 小节时值汇总（每小节一个彩色标记）
+                let sumHtml = '';
+                if (meas.segments.length) {
+                    const marks = meas.segments.map(seg => {
+                        const d = Math.round((seg.beats - expected) * 1000) / 1000;
+                        const cls = Math.abs(d) < JP_EPS ? 'ok' : (d < 0 ? 'under' : 'over');
+                        const mark = Math.abs(d) < JP_EPS ? '✓' : (d < 0 ? ('缺' + jpBeatsLabel(-d)) : ('超' + jpBeatsLabel(d)));
+                        return `<span class="${cls}">${mark}</span>`;
+                    });
+                    sumHtml = `<span class="jp-measure-sum" title="小节时值（全曲拍号 ${escapeAttr(jpGlobalTime())}，四分音符 = 1 拍）">小节 ${marks.join(' · ')}</span>`;
+                }
+
+                const nCount = jpNoteCount(notes);
+                const mismatch = nCount !== chars.length;
+                return `<div class="jp-row" data-line="${lineIndex}">`
+                    + `<div class="jp-notes">${notesHtml}</div>`
+                    + `<div class="jp-lyrics">${lyricsHtml}</div>`
+                    + overflowHtml
+                    + `<div class="jp-row-meta">`
+                    + `<span class="jp-count${mismatch ? ' jp-mismatch' : ''}" title="音符数 · 歌词字数（不一致时会标黄）">♪${nCount} · 字${chars.length}</span>`
+                    + sumHtml
+                    + `<button class="btn btn-xs jp-fill-row" data-id="${escapeAttr(section.id)}" data-line="${lineIndex}" title="用休止符 0 补齐本行未满的小节"${dis}>补齐</button>`
+                    + `<button class="btn btn-xs jp-add-note" data-id="${escapeAttr(section.id)}" data-line="${lineIndex}" title="在行尾加一个音符格"${dis}>＋音符</button>`
+                    + `<button class="btn btn-xs jp-add-bar" data-id="${escapeAttr(section.id)}" data-line="${lineIndex}" title="在行尾加一个小节线"${dis}>＋小节线</button>`
+                    + `<button class="btn btn-xs btn-danger-sm jp-row-del" data-id="${escapeAttr(section.id)}" data-line="${lineIndex}" title="删除此行"${dis}>✕</button>`
+                    + `</div>`
+                    + `</div>`;
+            }
+
+            function buildJpRows(section, dis) {
+                // V1.6.1：调号/拍号是全曲设置（见页面顶部「歌曲信息」），这里只作只读提示，
+                // 让「当前按什么拍号算小节」在乐谱旁边一目了然。
+                const header = `<div class="jp-header">`
+                    + `<span class="jp-sig" title="全曲调号 · 拍号 —— 在页面顶部「歌曲信息」里修改，全篇统一生效">1 = ${escapeAttr(jpGlobalKey())}&ensp;${escapeAttr(jpGlobalTime())}</span>`
+                    + `<span class="jp-hint">点右上角标设时值（32 分～全音符 · 附点 · 连音）· 点左上角 ✕ 删音符（Delete 键同效）</span>`
+                    + `</div>`;
+                return header + jpContentLines(section).map((_, i) => buildJpRow(section, i, dis)).join('');
+            }
+
+            // ---- 编辑 ----
+
+            function jpRowCells(row) {
+                return Array.from(row.querySelectorAll('.jp-lyric-cell'));
+            }
+
+            function jpRenumberLyric(row) {
+                jpRowCells(row).forEach((c, i) => { c.dataset.pos = i; });
+            }
+
+            // 把一行（音符 + 歌词）写回 section
+            function jpSyncRow(ge, section, lineIndex) {
+                if (!ge || !section) return;
+                const row = ge.querySelector('.jp-row[data-line="' + lineIndex + '"]');
+                if (!row) return;
+                const jp = ensureJianpu(section);
+                jp.lines[lineIndex] = {
+                    notes: Array.from(row.querySelectorAll('.jp-note-input')).map(i => i.value || ''),
+                };
+                const lines = jpContentLines(section);
+                lines[lineIndex] = jpRowCells(row).map(c => c.value || '').join('');
+                section.content = lines.join('\n');
+                updateStats();
+                scheduleSave();
+            }
+
+            function jpRefreshMeta(row, section) {
+                if (!row) return;
+                const expected = jpTimeBeats(jpGlobalTime());   // V1.6.1：全曲拍号
+                const vals = Array.from(row.querySelectorAll('.jp-note-input')).map(i => i.value || '');
+                const nCount = jpNoteCount(vals);   // 实音符数（延音/休止/小节线不计）
+                const lCount = jpRowCells(row).reduce((n, c) => n + Array.from(c.value || '').length, 0);   // 字数（不是格子数）
+                const el = row.querySelector('.jp-count');
+                if (el) {
+                    el.textContent = '♪' + nCount + ' · 字' + lCount;
+                    el.classList.toggle('jp-mismatch', nCount !== lCount);
+                }
+                // 小节时值状态（彩色点 + 汇总）随音符实时更新
+                const meas = jpMeasureInfo(vals);
+                const statusByBar = {};
+                meas.segments.forEach(seg => {
+                    const d = Math.round((seg.beats - expected) * 1000) / 1000;
+                    statusByBar[seg.barIdx] = Math.abs(d) < JP_EPS ? 'ok' : (d < 0 ? 'under' : 'over');
+                });
+                row.querySelectorAll('.jp-note.jp-is-bar').forEach(cell => {
+                    const st = statusByBar[+cell.dataset.pos] || null;
+                    let dot = cell.querySelector('.jp-bar-dot');
+                    if (st) {
+                        if (!dot) { dot = document.createElement('span'); dot.className = 'jp-bar-dot'; cell.appendChild(dot); }
+                        dot.className = 'jp-bar-dot ' + st;
+                    } else if (dot) {
+                        dot.remove();
+                    }
+                });
+                const sumEl = row.querySelector('.jp-measure-sum');
+                if (sumEl && meas.segments.length) {
+                    const marks = meas.segments.map(seg => {
+                        const d = Math.round((seg.beats - expected) * 1000) / 1000;
+                        const cls = Math.abs(d) < JP_EPS ? 'ok' : (d < 0 ? 'under' : 'over');
+                        const mark = Math.abs(d) < JP_EPS ? '✓' : (d < 0 ? ('缺' + jpBeatsLabel(-d)) : ('超' + jpBeatsLabel(d)));
+                        return `<span class="${cls}">${mark}</span>`;
+                    });
+                    sumEl.innerHTML = '小节 ' + marks.join(' · ');
+                }
+            }
+
+            // 音符列发生变化后，按「一列一字、小节线留空」重排歌词行：
+            // 先把已有的字按顺序取回来，装进对齐列，装不下的放回溢出区 —— 不丢字，也不留下空占位格
+            function jpReshapeLyrics(row) {
+                const notesWrap = row.querySelector('.jp-notes');
+                const lyricWrap = row.querySelector('.jp-lyrics');
+                if (!notesWrap || !lyricWrap) return;
+                const tokens = Array.from(notesWrap.querySelectorAll('.jp-note-input')).map(i => i.value || '');
+                const chars = [];
+                jpRowCells(row).forEach(c => { Array.from(c.value || '').forEach(ch => chars.push(ch)); });
+                const dis = collabSpectator ? ' disabled' : '';
+                let html = '';
+                let k = 0;
+                tokens.forEach((tk) => {
+                    if (!jpConsumesLyric(tk)) {
+                        // 小节线 / 延音 / 休止：占列但不吃歌词位，保持列对齐
+                        html += '<div class="jp-lyric-gap"></div>';
+                        return;
+                    }
+                    const ch = chars[k] === undefined ? '' : chars[k];
+                    html += `<input type="text" class="jp-lyric-cell${ch ? ' has-val' : ''}" value="${escapeAttr(ch)}" placeholder="词"${dis} />`;
+                    k++;
+                });
+                lyricWrap.innerHTML = html;
+                const oldOver = row.querySelector('.jp-lyric-over');
+                if (oldOver) oldOver.remove();
+                const rest = chars.slice(k);
+                if (rest.length) {
+                    let cellsHtml = '';
+                    rest.forEach((ch) => {
+                        cellsHtml += `<input type="text" class="jp-lyric-cell jp-lyric-extra" value="${escapeAttr(ch)}" placeholder="词"${dis} />`;
+                    });
+                    const wrap = document.createElement('div');
+                    wrap.className = 'jp-lyric-over';
+                    wrap.title = '歌词比音符多 ' + rest.length + ' 字';
+                    wrap.innerHTML = cellsHtml;
+                    row.insertBefore(wrap, row.querySelector('.jp-row-meta'));
+                }
+                jpRenumberLyric(row);
+            }
+
+            // 就地刷新一个音符格（不重建 input，键盘焦点不丢）
+            function jpRefreshNoteCell(cellDiv, token) {
+                const s = jpSplitToken(token);
+                const kind = s.kind;
+                cellDiv.classList.toggle('jp-is-bar', kind === 'bar');
+                cellDiv.classList.toggle('jp-is-hold', kind === 'hold');
+                cellDiv.classList.toggle('jp-invalid', kind === 'invalid');
+                // 字形整体替换（字形是纯展示，换掉不影响 input 与焦点）
+                const gHtml = jpGlyphHtml(token);
+                const oldG = cellDiv.querySelector('.jp-glyph');
+                if (gHtml) {
+                    if (oldG) oldG.outerHTML = gHtml;
+                    else cellDiv.insertAdjacentHTML('afterbegin', gHtml);
+                } else if (oldG) {
+                    oldG.remove();
+                }
+                // 时值角标
+                const wantBadge = (kind === 'note' || kind === 'hold');
+                let badge = cellDiv.querySelector('.jp-dur-badge');
+                if (!wantBadge) {
+                    if (badge) badge.remove();
+                } else {
+                    if (!badge) {
+                        badge = document.createElement('button');
+                        badge.className = 'jp-dur-badge';
+                        badge.dataset.pos = cellDiv.dataset.pos;
+                        badge.disabled = cellDiv.classList.contains('jp-locked');
+                        cellDiv.appendChild(badge);
+                    }
+                    badge.textContent = jpBadgeText(s.base, s.dots, s.tuplet);
+                    badge.title = '时值：' + jpDurTitle(s);
+                }
+                // 删除键（该格有内容才给）
+                const filled = !!(token && String(token).length);
+                let del = cellDiv.querySelector('.jp-del-note');
+                if (!filled) {
+                    if (del) del.remove();
+                } else {
+                    if (!del) {
+                        del = document.createElement('button');
+                        del.className = 'jp-del-note';
+                        del.dataset.pos = cellDiv.dataset.pos;
+                        del.textContent = '✕';
+                        del.disabled = cellDiv.classList.contains('jp-locked');
+                        cellDiv.appendChild(del);
+                    }
+                    del.title = '删除该' + (kind === 'bar' ? '小节线' : '音符格') + '（歌词保留）';
+                }
+            }
+
+            // 把一段文本切成若干音符记号：有空白就按空白切，没有空白就按记号语法贪心切
+            // （"1234567" → 7 个记号；"1'2'3'" → 3 个；"1 2 3' | 5 -" → 6 个）
+            function jpSplitNoteTokens(raw) {
+                const s = String(raw == null ? '' : raw).trim();
+                if (s === '') return [];
+                if (/\s/.test(s)) return parseNoteTokens(s);
+                const out = [];
+                let i = 0;
+                while (i < s.length) {
+                    const m = /^(?:[0-7](?:'+|,+)?(?::(?:1|2|4|8|16|32)|_{0,3})?(?:\.{0,2})?(?:t\d{1,2})?|-(?::(?:1|2|4|8|16|32)|_{0,3})?(?:\.{0,2})?(?:t\d{1,2})?|\|)/.exec(s.slice(i));
+                    if (m) { out.push(m[0]); i += m[0].length; }
+                    else { out.push(s.charAt(i)); i += 1; }   // 非法字符照原样占一格（标红），不丢
+                }
+                return out;
+            }
+
+            function jpAppendNoteCell(row, token) {
+                const wrap = row.querySelector('.jp-notes');
+                if (!wrap) return null;
+                const pos = wrap.children.length;
+                const holder = document.createElement('div');
+                holder.innerHTML = buildJpNoteCell(token || '', pos, collabSpectator ? ' disabled' : '');
+                const node = holder.firstElementChild;
+                wrap.appendChild(node);
+                const lyricWrap = row.querySelector('.jp-lyrics');
+                if (lyricWrap) {
+                    if (!jpConsumesLyric(token || '')) {
+                        const gap = document.createElement('div');
+                        gap.className = 'jp-lyric-gap';   // 小节线 / 延音 / 休止：占列但不吃歌词
+                        lyricWrap.appendChild(gap);
+                    } else {
+                        const inp = document.createElement('input');
+                        inp.type = 'text';
+                        inp.className = 'jp-lyric-cell';
+                        inp.placeholder = '词';
+                        if (collabSpectator) inp.disabled = true;
+                        lyricWrap.appendChild(inp);
+                    }
+                }
+                return node.querySelector('.jp-note-input');
+            }
+
+            // 一次输入/粘贴多个记号：从当前格开始向右逐格铺开，格子不够就补格 —— 一个记号都不丢
+            function jpSpreadNoteTokens(row, section, input, tokens) {
+                // V1.5.1：一次粘贴铺开的格子数设上限，避免误粘贴整段文本时瞬间生成几百个格子
+                if (tokens.length > 200) {
+                    tokens = tokens.slice(0, 200);
+                    showToast('一次最多铺开 200 个记号，多余的已忽略');
+                }
+                const ge = row.closest('.jp-editor');
+                let cells = Array.from(row.querySelectorAll('.jp-note-input'));
+                let idx = cells.indexOf(input);
+                if (idx < 0) idx = 0;
+                tokens.forEach((tk) => {
+                    let cell = cells[idx];
+                    if (!cell) {
+                        cell = jpAppendNoteCell(row, tk);
+                        cells = Array.from(row.querySelectorAll('.jp-note-input'));
+                    }
+                    if (!cell) return;
+                    cell.value = tk;
+                    const div = cell.closest('.jp-note');
+                    if (div) jpRefreshNoteCell(div, tk);
+                    idx += 1;
+                });
+                jpReshapeLyrics(row);
+                jpSyncRow(ge, section, +row.dataset.line);
+                jpRefreshMeta(row, section);
+                const focusCell = cells[Math.min(idx, cells.length - 1)];
+                if (focusCell) focusCell.focus();
+            }
+
+            function jpHandleNoteInput(input) {
+                const cellDiv = input.closest('.jp-note');
+                const ge = input.closest('.jp-editor');
+                if (!cellDiv || !ge) return;
+                const section = sectionById(ge.dataset.id);
+                if (!section) return;
+                const row = input.closest('.jp-row');
+                // 一格只放一个记号；一次进来多个记号（粘贴/连打）就逐格铺开，绝不截断
+                const tokens = jpSplitNoteTokens(input.value);
+                if (tokens.length > 1 && row) {
+                    jpSpreadNoteTokens(row, section, input, tokens);
+                    return;
+                }
+                const typed = jpRawToken(input.value);   // 保留用户所见（非法记号标红，不静默清空）
+                if (typed !== input.value) input.value = typed;
+                jpRefreshNoteCell(cellDiv, typed);
+                // V1.5.1：单个记号也要重排歌词列 —— 往已有格子里打 `|` 时，
+                // 不补出歌词空位的话，小节线右边的字会整体错位到别的音符下面。
+                if (row) jpReshapeLyrics(row);
+                jpSyncRow(ge, section, +row.dataset.line);
+                jpRefreshMeta(row, section);
+            }
+
+            function jpAppendLyricCell(row, disabled) {
+                let wrap = row.querySelector('.jp-lyric-over');
+                if (!wrap) {
+                    wrap = document.createElement('div');
+                    wrap.className = 'jp-lyric-over';
+                    const meta = row.querySelector('.jp-row-meta');
+                    row.insertBefore(wrap, meta);
+                }
+                const inp = document.createElement('input');
+                inp.type = 'text';
+                inp.className = 'jp-lyric-cell jp-lyric-extra';
+                inp.placeholder = '词';
+                if (disabled) inp.disabled = true;
+                wrap.appendChild(inp);
+                return inp;
+            }
+
+            function jpHandleLyricInput(cell) {
+                const ge = cell.closest('.jp-editor');
+                const row = cell.closest('.jp-row');
+                if (!ge || !row) return;
+                const section = sectionById(ge.dataset.id);
+                if (!section) return;
+                const chars = Array.from(cell.value);
+                if (chars.length > 1) {
+                    // 粘贴/输入法多字：向右逐格铺开，格子不够就补“溢出格”，一个字都不丢
+                    const cells = jpRowCells(row);
+                    let idx = cells.indexOf(cell);
+                    for (const ch of chars) {
+                        if (idx < cells.length) {
+                            cells[idx].value = ch;
+                        } else {
+                            const nc = jpAppendLyricCell(row, collabSpectator);
+                            cells.push(nc);
+                            nc.value = ch;
+                        }
+                        cells[idx].classList.add('has-val');
+                        idx++;
+                    }
+                    cell.value = chars[0];
+                    const focusIdx = Math.min(idx, cells.length - 1);
+                    if (cells[focusIdx]) cells[focusIdx].focus();
+                } else {
+                    cell.classList.toggle('has-val', cell.value.length > 0);
+                    if (cell.value.length === 1) {
+                        const cells = jpRowCells(row);
+                        const nx = cells[cells.indexOf(cell) + 1];
+                        if (nx) nx.focus();
+                    }
+                }
+                jpRenumberLyric(row);
+                jpSyncRow(ge, section, +row.dataset.line);
+                jpRefreshMeta(row, section);
+            }
+
+            function jpAddNoteOrBar(row, section, token) {
+                if (!row || !section) return;
+                const inp = jpAppendNoteCell(row, token);
+                const ge = row.closest('.jp-editor');
+                jpReshapeLyrics(row);
+                jpSyncRow(ge, section, +row.dataset.line);
+                jpRefreshMeta(row, section);
+                if (token !== '|' && inp) inp.focus();
+            }
+
+            function jpDeleteRow(id, lineIndex) {
+                const section = sectionById(id);
+                if (!section) return;
+                const lines = jpContentLines(section);
+                if (lines.length <= 1) {
+                    lines[0] = '';
+                } else {
+                    lines.splice(lineIndex, 1);
+                }
+                section.content = lines.join('\n');
+                const jp = ensureJianpu(section);
+                if (jp.lines.length) jp.lines.splice(lineIndex, 1);
+                renderSections();
+                updateStats();
+                scheduleSave();
+                showToast('已删除此行');
+            }
+
+            // 删除一个音符格（V1.6.2）：删音符 / 延音 / 小节线 / 误敲的记号
+            // 语义：只删这一格，**歌词一律保留**（绝不静默丢字）——被删位置右边的字自动左移对齐，
+            // 多出来的字进溢出区高亮；行末 `♪N · 字M` 若不相等会标黄提示，由用户决定补音符还是删字。
+            function jpDeleteNote(id, lineIdx, pos) {
+                const section = sectionById(id);
+                if (!section) return;
+                const ge = container.querySelector('.jp-editor[data-id="' + escapeAttr(id) + '"]');
+                const row = ge ? ge.querySelector('.jp-row[data-line="' + lineIdx + '"]') : null;
+                // 顺序很重要：先把 DOM 现状（可能还有没提交的输入）收进模型，再改模型 ——
+                // 反过来的话，jpSyncRow 会用 DOM 把刚改的模型覆盖回去。
+                if (ge && row) jpSyncRow(ge, section, lineIdx);
+                const line = jpGetLine(section, lineIdx);
+                if (pos < 0 || pos >= line.notes.length) return;
+                const removed = String(line.notes[pos] || '');
+                line.notes.splice(pos, 1);
+                if (!line.notes.length) line.notes.push('');   // 一行至少留一格，便于继续书写
+                if (ge && row) {
+                    const next = jpRerenderRow(row, section, lineIdx);
+                    if (next) {
+                        jpRefreshMeta(next, section);
+                        const cells = next.querySelectorAll('.jp-note-input');
+                        const focus = cells[Math.min(pos, cells.length - 1)];
+                        if (focus && !focus.disabled) focus.focus();
+                    }
+                } else {
+                    renderSections();
+                }
+                updateStats();
+                scheduleSave();
+                showToast(jpDeleteNoteMsg(removed));
+            }
+
+            // 删除后的提示语（小节线 / 延音不吃歌词，提示里说清楚）
+            function jpDeleteNoteMsg(token) {
+                const s = jpSplitToken(token);
+                if (s.kind === 'bar') return '已删除该小节线（歌词未动）';
+                if (s.kind === 'hold') return '已删除该延音（歌词未动）';
+                return '已删除该音符格（歌词保留）';
+            }
+
+            // ================================================================
+            //  简谱增强（V1.6）：时值弹窗 · 小节补齐 · 跨小节自动延音线
+            // ================================================================
+
+            // 拍数 → 可写成的音符值（不含连音），用于「跨小节拆分」与「补零」
+            const JP_VALUE_TABLE = [
+                { base: 1, dots: 0 }, { base: 2, dots: 0 }, { base: 2, dots: 1 }, { base: 2, dots: 2 },
+                { base: 4, dots: 0 }, { base: 4, dots: 1 }, { base: 4, dots: 2 },
+                { base: 8, dots: 0 }, { base: 8, dots: 1 }, { base: 8, dots: 2 },
+                { base: 16, dots: 0 }, { base: 16, dots: 1 }, { base: 32, dots: 0 },
+            ];
+            const JP_FILL_VALUES = [
+                { base: 1, dots: 0 }, { base: 2, dots: 1 }, { base: 2, dots: 0 },
+                { base: 4, dots: 1 }, { base: 4, dots: 0 }, { base: 8, dots: 1 },
+                { base: 8, dots: 0 }, { base: 16, dots: 1 }, { base: 16, dots: 0 },
+                { base: 32, dots: 0 },
+            ];
+
+            function jpValueFromBeats(beats) {
+                for (const v of JP_VALUE_TABLE) {
+                    if (Math.abs(jpBeatsOf(v.base, v.dots, 0) - beats) < 1e-3) return { base: v.base, dots: v.dots };
+                }
+                return null;
+            }
+
+            function jpDecomposeBeats(beats) {
+                const out = [];
+                let rem = Math.round(beats * 1000) / 1000;
+                let guard = 0;
+                while (rem > JP_EPS && guard < 40) {
+                    guard++;
+                    let pick = null;
+                    for (const v of JP_FILL_VALUES) {
+                        const b = jpBeatsOf(v.base, v.dots, 0);
+                        if (b <= rem + JP_EPS) { pick = { v: v, b: b }; break; }
+                    }
+                    if (!pick) break;
+                    out.push(pick.v);
+                    rem = Math.round((rem - pick.b) * 1000) / 1000;
+                }
+                return out;
+            }
+
+            // 只重建某一行（编辑器事件委托在 .jp-editor 上，替换行 DOM 不会丢监听）
+            function jpRerenderRow(row, section, lineIdx) {
+                if (!row || !section) return null;
+                const holder = document.createElement('div');
+                holder.innerHTML = buildJpRow(section, lineIdx, collabSpectator ? ' disabled' : '');
+                const next = holder.firstElementChild;
+                row.replaceWith(next);
+                return next;
+            }
+
+            // 音符时值跨小节 → 自动拆分出延音线（小节内保留可容纳部分，小节线后补延音）
+            function jpAutoTie(section, lineIdx, pos) {
+                const notes = jpGetLine(section, lineIdx).notes;
+                const s = jpSplitToken(notes[pos]);
+                if (s.kind !== 'note' && s.kind !== 'hold') return false;
+                const expected = jpTimeBeats(jpGlobalTime());   // V1.6.1：全曲拍号
+                let mStart = 0;
+                for (let i = pos - 1; i >= 0; i--) { if (notes[i] === '|') { mStart = i + 1; break; } }
+                let used = 0;
+                for (let k = mStart; k < pos; k++) used += jpTokenBeats(notes[k]);
+                const remain = Math.round((expected - used) * 1000) / 1000;
+                if (s.beats <= remain + JP_EPS) return false;   // 不跨小节
+                if (remain <= JP_EPS) return false;             // 起点已在越界处，不自动拆
+                const overflow = Math.round((s.beats - remain) * 1000) / 1000;
+                const rv = jpValueFromBeats(remain);
+                const ov = jpValueFromBeats(overflow);
+                if (!rv || !ov) return false;                   // 余量/溢出量无法单一音符表示时交给用户手动处理
+                // 只处理「该音符是本小节最后一个发声记号」的情形：后面还排着音符时需要它们让位，
+                // 无法自动决定，交回给用户（小节状态会标红提示超拍）。
+                let barIdx = -1;
+                for (let i = pos + 1; i < notes.length; i++) { if (notes[i] === '|') { barIdx = i; break; } }
+                if (barIdx < 0) return false;                    // 本小节还没有收尾小节线，不自动拆
+                for (let i = pos + 1; i < barIdx; i++) { if (jpTokenBeats(notes[i]) > 0) return false; }
+                const head = s.kind === 'hold' ? '-' : (s.digit + (s.up ? "'".repeat(s.up) : (s.down ? ','.repeat(s.down) : '')));
+                notes[pos] = head + jpSuffixFrom(rv.base, rv.dots, 0);
+                const holdTok = '-' + jpSuffixFrom(ov.base, ov.dots, 0);
+                notes.splice(barIdx + 1, 0, holdTok);
+                return true;
+            }
+
+            // 用休止符 0 补齐本行未满的小节
+            function jpFillRow(id, lineIdx) {
+                const section = sectionById(id);
+                if (!section) return;
+                const notes = jpGetLine(section, lineIdx).notes;
+                const expected = jpTimeBeats(jpGlobalTime());   // V1.6.1：全曲拍号
+                const meas = jpMeasureInfo(notes);
+                const inserts = [];
+                meas.segments.forEach(seg => {
+                    const short = Math.round((expected - seg.beats) * 1000) / 1000;
+                    if (short > JP_EPS) {
+                        const vals = jpDecomposeBeats(short);
+                        if (vals.length) inserts.push({ index: seg.barIdx, tokens: vals.map(v => '0' + jpSuffixFrom(v.base, v.dots, 0)) });
+                    }
+                });
+                if (!inserts.length) { showToast('本行小节均已满，无需补齐'); return; }
+                for (let i = inserts.length - 1; i >= 0; i--) {
+                    notes.splice.apply(notes, [inserts[i].index, 0].concat(inserts[i].tokens));
+                }
+                const ge = container.querySelector('.jp-editor[data-id="' + escapeAttr(id) + '"]');
+                const row = ge ? ge.querySelector('.jp-row[data-line="' + lineIdx + '"]') : null;
+                if (row) {
+                    const next = jpRerenderRow(row, section, lineIdx);
+                    jpSyncRow(ge, section, lineIdx);
+                    jpRefreshMeta(next, section);
+                } else {
+                    renderSections();
+                }
+                updateStats();
+                scheduleSave();
+                showToast('已用休止符 0 补齐未满小节');
+            }
+
+            function positionJpPopover(pop, anchor, ge) {
+                const br = anchor.getBoundingClientRect();
+                const gr = ge.getBoundingClientRect();
+                let left = br.left - gr.left;
+                const maxLeft = Math.max(6, ge.clientWidth - pop.offsetWidth - 6);
+                if (left > maxLeft) left = maxLeft;
+                if (left < 6) left = 6;
+                pop.style.left = left + 'px';
+                pop.style.top = (br.bottom - gr.top + 6) + 'px';
+            }
+
+            function jpPopoverHtml(isHold, token) {
+                const valBtns = [1, 2, 4, 8, 16, 32].map(v =>
+                    `<button class="jp-val-btn" data-base="${v}" title="${JP_BASE_LABEL[v]}">${JP_BASE_LABEL[v].replace('音符', '')}</button>`).join('');
+                const dotBtns = [['无', 0], ['·', 1], ['··', 2]].map(pair =>
+                    `<button class="jp-mod-btn" data-dots="${pair[1]}">${pair[0]}</button>`).join('');
+                const tupBtns = [0, 2, 3, 4, 5, 6, 7, 8, 9].map(n =>
+                    `<button class="jp-mod-btn" data-tuplet="${n}">${n === 0 ? '无' : n}</button>`).join('');
+                return `<div class="jp-pop-title">${isHold ? '延音' : '音符'}时值设置</div>`
+                    + `<div class="jp-pop-row"><span class="jp-pop-label">时值</span><div class="jp-val-grid">${valBtns}</div></div>`
+                    + `<div class="jp-pop-row"><span class="jp-pop-label">附点</span><div class="jp-val-grid">${dotBtns}</div></div>`
+                    + `<div class="jp-pop-row"><span class="jp-pop-label">连音</span><div class="jp-val-grid">${tupBtns}</div></div>`
+                    + `<div class="jp-pop-preview"><span class="jp-pop-note">${jpGlyphHtml(token)}</span><span class="jp-pop-beats"></span></div>`
+                    + `<button class="jp-pop-done">完成</button>`;
+            }
+
+            function bindJpPopover(pop, ge, section, lineIdx, pos, isHold, headStr, draft) {
+                const noteEl = pop.querySelector('.jp-pop-note');
+                const beatsEl = pop.querySelector('.jp-pop-beats');
+
+                function preview() {
+                    const beats = jpBeatsOf(draft.base, draft.dots, draft.tuplet);
+                    // 用同一个字形渲染器画预览：弹窗里看到的就是写进谱面的样子
+                    noteEl.innerHTML = jpGlyphHtml(headStr + jpSuffixFrom(draft.base, draft.dots, draft.tuplet));
+                    let desc = JP_BASE_LABEL[draft.base] || '四分音符';
+                    if (draft.dots) desc = (draft.dots >= 2 ? '双附点' : '附点') + desc;
+                    if (draft.tuplet > 1) desc += '（' + draft.tuplet + ' 连音）';
+                    beatsEl.textContent = desc + ' · ' + jpBeatsLabel(beats) + ' 拍';
+                    pop.querySelectorAll('[data-base]').forEach(b => b.classList.toggle('active', +b.dataset.base === draft.base));
+                    pop.querySelectorAll('[data-dots]').forEach(b => b.classList.toggle('active', +b.dataset.dots === draft.dots));
+                    pop.querySelectorAll('[data-tuplet]').forEach(b => b.classList.toggle('active', +b.dataset.tuplet === (draft.tuplet > 1 ? draft.tuplet : 0)));
+                }
+
+                // 实时写入模型并刷新该行（不在此处拆延音，避免连点抖动；由「完成」收口）
+                function apply() {
+                    const notes = jpGetLine(section, lineIdx).notes;
+                    notes[pos] = headStr + jpSuffixFrom(draft.base, draft.dots, draft.tuplet);
+                    const row = ge.querySelector('.jp-row[data-line="' + lineIdx + '"]');
+                    const next = jpRerenderRow(row, section, lineIdx);
+                    jpSyncRow(ge, section, lineIdx);
+                    jpRefreshMeta(next, section);
+                    const badge2 = next ? next.querySelector('.jp-note[data-pos="' + pos + '"] .jp-dur-badge') : null;
+                    if (badge2) positionJpPopover(pop, badge2, ge);
+                }
+
+                pop.querySelectorAll('[data-base]').forEach(b => b.addEventListener('click', ev => {
+                    ev.stopPropagation();
+                    draft.base = +b.dataset.base;
+                    preview(); apply();
+                }));
+                pop.querySelectorAll('[data-dots]').forEach(b => b.addEventListener('click', ev => {
+                    ev.stopPropagation();
+                    draft.dots = +b.dataset.dots;
+                    preview(); apply();
+                }));
+                pop.querySelectorAll('[data-tuplet]').forEach(b => b.addEventListener('click', ev => {
+                    ev.stopPropagation();
+                    draft.tuplet = +b.dataset.tuplet;
+                    preview(); apply();
+                }));
+                pop.querySelector('.jp-pop-done').addEventListener('click', ev => {
+                    ev.stopPropagation();
+                    // 收口：若时值跨过小节线，生成延音线并拆分
+                    const section2 = sectionById(ge.dataset.id);
+                    if (section2 && jpAutoTie(section2, lineIdx, pos)) {
+                        const row = ge.querySelector('.jp-row[data-line="' + lineIdx + '"]');
+                        const next = jpRerenderRow(row, section2, lineIdx);
+                        jpSyncRow(ge, section2, lineIdx);
+                        jpRefreshMeta(next, section2);
+                        updateStats();
+                        scheduleSave();
+                        showToast('时值跨小节，已自动生成延音线');
+                    }
+                    closePopover();
+                });
+                preview();
+            }
+
+            function openJpNotePopover(badge) {
+                closePopover();
+                const ge = badge.closest('.jp-editor');
+                const row = badge.closest('.jp-row');
+                if (!ge || !row) return;
+                const section = sectionById(ge.dataset.id);
+                if (!section) return;
+                const lineIdx = +row.dataset.line;
+                const pos = +badge.dataset.pos;
+                const notes = jpGetLine(section, lineIdx).notes;
+                const s0 = jpSplitToken(notes[pos]);
+                if (s0.kind !== 'note' && s0.kind !== 'hold') return;
+                const isHold = s0.kind === 'hold';
+                const headStr = isHold ? '-' : (s0.digit + (s0.up ? "'".repeat(s0.up) : (s0.down ? ','.repeat(s0.down) : '')));
+                const draft = { base: s0.base, dots: s0.dots, tuplet: s0.tuplet };
+                const pop = document.createElement('div');
+                pop.className = 'jp-popover';
+                pop.innerHTML = jpPopoverHtml(isHold, notes[pos] || (isHold ? '-' : s0.digit));
+                ge.appendChild(pop);
+                positionJpPopover(pop, badge, ge);
+                bindJpPopover(pop, ge, section, lineIdx, pos, isHold, headStr, draft);
+                setTimeout(() => {
+                    docClickClose = (ev) => {
+                        if (!ev.target.closest('.jp-popover') && !ev.target.closest('.jp-dur-badge')) closePopover();
+                    };
+                    document.addEventListener('click', docClickClose, true);
+                }, 0);
+            }
+
+            function onJpInput(e) {
+                const t = e.target;
+                if (!t || !t.classList) return;
+                if (t._composing) return;
+                if (t.classList.contains('jp-note-input')) jpHandleNoteInput(t);
+                else if (t.classList.contains('jp-lyric-cell')) jpHandleLyricInput(t);
+            }
+
+            // 音符格粘贴：浏览器默认插入会先被 maxlength 截断，所以「一次多个记号」的粘贴由我们接管铺开
+            function onJpPaste(e) {
+                const t = e.target;
+                if (!t || !t.classList || !t.classList.contains('jp-note-input')) return;
+                const text = (e.clipboardData && e.clipboardData.getData) ? e.clipboardData.getData('text') : '';
+                const tokens = jpSplitNoteTokens(text);
+                if (tokens.length <= 1) return;   // 单个记号走浏览器默认插入，再由 input 事件处理
+                const row = t.closest('.jp-row');
+                const ge = t.closest('.jp-editor');
+                if (!row || !ge) return;
+                const section = sectionById(ge.dataset.id);
+                if (!section) return;
+                e.preventDefault();
+                jpSpreadNoteTokens(row, section, t, tokens);
+            }
+
+            function onJpKeydown(e) {
+                const t = e.target;
+                if (!t || !t.classList || !t.classList.contains('jp-note-input')) return;
+                const row = t.closest('.jp-row');
+                const cells = Array.from(row.querySelectorAll('.jp-note-input'));
+                const pos = cells.indexOf(t);
+                const atEnd = t.selectionStart === t.value.length && t.selectionEnd === t.value.length;
+                if (e.key === 'Backspace') {
+                    if (t.value === '' && pos > 0) {
+                        e.preventDefault();
+                        const prev = cells[pos - 1];
+                        prev.focus();
+                        prev.value = '';
+                        jpHandleNoteInput(prev);
+                    }
+                } else if (e.key === 'Delete') {
+                    // Delete：格里有记号就先清空它；已经是空格就整格删掉（= 点格子左上角的 ✕）
+                    e.preventDefault();
+                    if (t.value === '') {
+                        const ge = t.closest('.jp-editor');
+                        if (ge) jpDeleteNote(ge.dataset.id, +row.dataset.line, pos);
+                    } else {
+                        t.value = '';
+                        jpHandleNoteInput(t);
+                    }
+                } else if (e.key === 'ArrowLeft' && t.selectionStart === 0) {
+                    if (pos > 0) { e.preventDefault(); cells[pos - 1].focus(); }
+                } else if (e.key === 'ArrowRight' && atEnd) {
+                    if (pos < cells.length - 1) { e.preventDefault(); cells[pos + 1].focus(); }
+                } else if (e.key === 'Enter' || e.key === 'Tab' || e.key === ' ' || e.key === '|') {
+                    if (e.key === '|') return;   // | 由 input 事件写入
+                    e.preventDefault();
+                    if (pos < cells.length - 1) {
+                        cells[pos + 1].focus();
+                    } else {
+                        const ge = t.closest('.jp-editor');
+                        const section = sectionById(ge.dataset.id);
+                        jpAddNoteOrBar(row, section, '');
+                    }
+                }
+            }
+
+            function onJpClick(e) {
+                const delNote = e.target.closest('.jp-del-note');
+                if (delNote) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const ge0 = delNote.closest('.jp-editor');
+                    const row0 = delNote.closest('.jp-row');
+                    if (ge0 && row0) jpDeleteNote(ge0.dataset.id, +row0.dataset.line, +delNote.dataset.pos);
+                    return;
+                }
+                const badge = e.target.closest('.jp-dur-badge');
+                if (badge) {
+                    e.stopPropagation();
+                    openJpNotePopover(badge);
+                    return;
+                }
+                const addBtn = e.target.closest('.jp-add-note');
+                if (addBtn) {
+                    e.stopPropagation();
+                    const section = sectionById(addBtn.dataset.id);
+                    jpAddNoteOrBar(addBtn.closest('.jp-row'), section, '');
+                    return;
+                }
+                const barBtn = e.target.closest('.jp-add-bar');
+                if (barBtn) {
+                    e.stopPropagation();
+                    const section = sectionById(barBtn.dataset.id);
+                    jpAddNoteOrBar(barBtn.closest('.jp-row'), section, '|');
+                    return;
+                }
+                const fillBtn = e.target.closest('.jp-fill-row');
+                if (fillBtn) {
+                    e.stopPropagation();
+                    jpFillRow(fillBtn.dataset.id, +fillBtn.dataset.line);
+                    return;
+                }
+                const delBtn = e.target.closest('.jp-row-del');
+                if (delBtn) {
+                    e.stopPropagation();
+                    jpDeleteRow(delBtn.dataset.id, +delBtn.dataset.line);
+                }
+            }
+
+            // ---- 重建 DOM 时保留光标（协作实时同步 / 切换模式都不会丢焦点） ----
+
+            function captureEditorFocus() {
+                const el = document.activeElement;
+                if (!el || !el.classList || !el.closest) return null;
+                const card = el.closest('.section-card');
+                if (!card) return null;
+                let kind = null;
+                if (el.classList.contains('section-textarea')) kind = 'textarea';
+                else if (el.classList.contains('zg-cell')) kind = 'zg';
+                else if (el.classList.contains('jp-note-input')) kind = 'jp-note';
+                else if (el.classList.contains('jp-lyric-cell')) kind = 'jp-lyric';
+                if (!kind) return null;
+                // 行号：字格/简谱的单元格本身没有 data-line，必须从所在行取，否则重建后按行找不到节点
+                let rowEl = null;
+                if (kind === 'zg') rowEl = el.closest('.zg-row');
+                else if (kind === 'jp-note' || kind === 'jp-lyric') rowEl = el.closest('.jp-row');
+                const line = rowEl ? rowEl.dataset.line : (el.dataset.line == null ? null : el.dataset.line);
+                return {
+                    id: card.dataset.id,
+                    kind: kind,
+                    line: line == null ? null : line,
+                    pos: el.dataset.pos == null ? null : el.dataset.pos,
+                    start: typeof el.selectionStart === 'number' ? el.selectionStart : null,
+                    end: typeof el.selectionEnd === 'number' ? el.selectionEnd : null,
+                };
+            }
+
+            function restoreEditorFocus(snap) {
+                if (!snap || !container) return;
+                const card = container.querySelector('.section-card[data-id="' + snap.id + '"]');
+                if (!card) return;
+                let sel = null;
+                let fallback = null;   // 行号变化（远端增删行）时的兜底：同一段落里按列找
+                if (snap.kind === 'textarea') sel = '.section-textarea';
+                else if (snap.kind === 'zg') {
+                    sel = '.zg-row[data-line="' + snap.line + '"] .zg-cell[data-pos="' + snap.pos + '"]';
+                    fallback = '.zg-cell[data-pos="' + snap.pos + '"]';
+                } else if (snap.kind === 'jp-note') {
+                    sel = '.jp-row[data-line="' + snap.line + '"] .jp-note[data-pos="' + snap.pos + '"] .jp-note-input';
+                    fallback = '.jp-note-input[data-pos="' + snap.pos + '"]';
+                } else if (snap.kind === 'jp-lyric') {
+                    sel = '.jp-row[data-line="' + snap.line + '"] .jp-lyric-cell[data-pos="' + snap.pos + '"]';
+                    fallback = '.jp-lyric-cell[data-pos="' + snap.pos + '"]';
+                }
+                if (!sel) return;
+                let target = card.querySelector(sel);
+                if (!target && fallback && snap.pos != null) target = card.querySelector(fallback);
+                if (!target) return;
+                try {
+                    target.focus();
+                    if (snap.start !== null && typeof target.setSelectionRange === 'function') {
+                        target.setSelectionRange(snap.start, snap.end === null ? snap.start : snap.end);
+                    }
+                } catch (err) { /* ignore */ }
+            }
+
+            // ---- 纯文本里的字格标注（让 .txt 也能往返字格配置） ----
+
+            function buildChipAnnotation(section) {
+                const lines = jpContentLines(section);
+                return lines.map((_, k) => describeChip(getCfg(section, k), null)).join(' / ');
+            }
+
+            function parseChipAnnotation(str) {
+                const out = [];
+                String(str || '').split('/').forEach(part => {
+                    const t = part.trim();
+                    if (!t) return;
+                    if (t === '自由') { out.push({ count: 0, breaks: [] }); return; }
+                    const m = /^(\d+)\s*字(?:·\s*([\d\-]+))?$/.exec(t);
+                    if (!m) { out.push({ count: 0, breaks: [] }); return; }
+                    const count = parseInt(m[1], 10);
+                    const breaks = [];
+                    if (m[2]) {
+                        let acc = 0;
+                        const segs = m[2].split('-').map(x => parseInt(x, 10)).filter(n => !isNaN(n));
+                        for (let k = 0; k < segs.length - 1; k++) {
+                            acc += segs[k];
+                            if (acc > 0 && acc < count) breaks.push(acc);
+                        }
+                    }
+                    out.push({ count: count, breaks: breaks });
+                });
+                return out;
+            }
+
+            function parseNoteTokens(str) {
+                return String(str || '').split(/\s+/).map(t => t.trim()).filter(t => t !== '').map(t => (t === '·' ? '' : t));
+            }
+
+            // ---- JSON 无损导出 / 导入（文本 / 字格 / 简谱 三种模式全量保存） ----
+
+            function buildExportBundle() {
+                return {
+                    format: '3xgvcphelper-lyrics',
+                    app: '歌词写作工具~3xgVCPhelper',
+                    version: APP_VERSION,
+                    exportedAt: new Date().toISOString(),
+                    data: getData(),
+                };
+            }
+
+            function downloadTextFile(filename, content, mime) {
+                const blob = new Blob([content], { type: (mime || 'text/plain') + ';charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+            }
+
+            function exportLyricsJson() {
+                const data = getData();
+                const filename = (data.title ? data.title : '歌词') + '.json';
+                downloadTextFile(filename, JSON.stringify(buildExportBundle(), null, 2), 'application/json');
+                showToast('已导出「' + filename + '」（含文本/字格/简谱）');
+            }
+
+            function importFromJson(text) {
+                let payload = null;
+                try { payload = JSON.parse(text); } catch (e) { payload = null; }
+                if (!payload || typeof payload !== 'object') { showToast('JSON 解析失败'); return false; }
+                const data = (payload.data && Array.isArray(payload.data.sections)) ? payload.data
+                    : (Array.isArray(payload.sections) ? payload : null);
+                if (!data) { showToast('JSON 里没有找到歌词数据'); return false; }
+                const applied = setData({
+                    title: data.title || '',
+                    lyricist: data.lyricist || '',
+                    composer: data.composer || '',
+                    key: data.key,       // V1.6.1：全曲调号（旧 JSON 没有此字段 → 由其各段 jianpu 上收）
+                    time: data.time,     // V1.6.1：全曲拍号
+                    sections: Array.isArray(data.sections) ? data.sections : [],
+                    inspiration: data.inspiration || '',
+                });
+                // V1.5.7：setData 会先整体收敛、失败整份拒绝（复核方 F-12）。失败时不能报「已导入」，
+                // 否则用户以为换了稿子，其实一个字都没动。
+                if (applied === false) { showToast('JSON 数据异常，未导入'); return false; }
+                scheduleSave();
+                showToast('已从 JSON 导入（文本/字格/简谱均已恢复）');
+                return true;
+            }
+
+            const exportJsonBtn = document.getElementById('exportJsonBtn');
+            if (exportJsonBtn) {
+                exportJsonBtn.addEventListener('click', exportLyricsJson);
+            }
+
+            // ================================================================
             //  初始化
             // ================================================================
 
+            // V1.5.2：恢复点（拒绝异常协作负载前留下的存档）此前只写不读，等于摆设。
+            // 只在「主存档还在、但一个段落都不剩」时自动启用，避免把用户主动清空的内容又翻出来。
+            function restoreLastGoodSnapshot(silent) {
+                let raw = null;
+                try { raw = localStorage.getItem('lyrics_app_data_v6_lastgood'); } catch (e) { raw = null; }
+                if (!raw) { if (!silent) showToast('没有可用的恢复点'); return false; }
+                try {
+                    const data = JSON.parse(raw);
+                    if (!data || !Array.isArray(data.sections) || data.sections.length === 0) {
+                        if (!silent) showToast('恢复点内容已失效');
+                        return false;
+                    }
+                    setData(data);
+                    showToast('已从恢复点恢复上次内容');
+                    return true;
+                } catch (e) {
+                    if (!silent) showToast('恢复点读取失败');
+                    return false;
+                }
+            }
+
             function init() {
+                // V1.6.1：先装配全曲调号/拍号下拉的选项，再载入存档（载入过程会把值写回下拉）
+                buildSongSigSelects();
                 const hasStorage = loadFromStorage();
+                // V1.5.2：主存档被清成 0 段（旧版远端空文档曾能造成）时，自动接上恢复点
+                if (hasStorage && state.sections.length === 0) restoreLastGoodSnapshot(true);
                 if (!hasStorage) {
                     state.sections = [{
                         id: generateId(),
@@ -5885,7 +8515,13 @@
             init();
 
             window.__lyricsApp = { getData, setData, saveToStorage, exportLyricsFile, importFromFile, importFromText,
-                clearAll, addSection };
+                clearAll, addSection, exportLyricsJson, importFromJson, generateLyricsText, parseLyricsText,
+                buildJpRows, jpTokenInfo, jpSanitize, parseChipAnnotation, buildChipAnnotation, buildExportBundle,
+                applyRemoteState, renderSections, captureEditorFocus, restoreEditorFocus, ensureGrid, ensureJianpu,
+                jpGlobalKey, jpGlobalTime, adoptLegacySongSig, syncSongSigInputs, onSongSigChange,
+                jpGlyphHtml, jpDeleteNote,
+                restoreLastGoodSnapshot,
+                getState: () => state, getVersion: () => APP_VERSION };
         })();
     </script>
 
