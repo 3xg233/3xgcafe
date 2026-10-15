@@ -41,6 +41,10 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        // 程序被移动后，注册表里的自启路径会失效 —— 启动时顺手修正
+        // 注：必须写全名，否则 App.MainWindow（Application 的 Window 属性）会遮蔽类型名
+        MiniMonitor.MainWindow.HealAutoStartPath();
+
         _main = new MainWindow();
         _main.Show();
         _main.OnRequestExit += ExitApp;
@@ -49,6 +53,11 @@ public partial class App : System.Windows.Application
 
         // 3xgcafe Console 管理通道（命名管道 3xgcafe-Monitor）
         _ipc = new ToolIpcServer("Monitor", HandleIpc);
+
+        // 向正在运行的管理面板登记自己（面板没开就静默跳过）
+        ConsoleRegistrar.Announce("Monitor",
+            ("唤起", "show"),
+            ("置顶", "toggle_topmost"));
     }
 
     /// <summary>管理面板指令：status / show / toggle_topmost / quit。</summary>

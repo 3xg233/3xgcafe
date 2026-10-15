@@ -81,6 +81,8 @@
                               Click="PanelAutoStart_Click" />
                     <Button Content="添加工具" Style="{StaticResource ConsoleButton}" Margin="0,0,8,0"
                             Click="AddTool_Click" />
+                    <Button Content="扫描工具" Style="{StaticResource ConsoleButton}" Margin="0,0,8,0"
+                            Click="ScanTools_Click" ToolTip="检索扫描目录，自动收录 3xgcafe 生态工具" />
                     <Button Content="打开目录" Style="{StaticResource ConsoleButton}" Margin="0,0,8,0"
                             Click="OpenFolder_Click" />
                     <Button Content="全部启动" Style="{StaticResource ConsoleButton}" Margin="0,0,8,0"

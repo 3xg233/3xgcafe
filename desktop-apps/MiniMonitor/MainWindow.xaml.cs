@@ -403,6 +403,34 @@ public partial class MainWindow : Window
         catch { return false; }
     }
 
+    /// <summary>
+    /// 启动时自愈：程序被移动 / 目录被整理后，注册表里的自启路径会失效，
+    /// 若自启处于启用状态则改写为当前所在位置。返回是否发生了修正。
+    /// </summary>
+    internal static bool HealAutoStartPath()
+    {
+        try
+        {
+            string exe = Environment.ProcessPath ?? "";
+            if (string.IsNullOrEmpty(exe))
+                return false;
+
+            using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: true);
+            if (key?.GetValue(RunValueName) is not string current || current.Length == 0)
+                return false; // 未启用自启
+
+            if (string.Equals(current.Trim('"'), exe, StringComparison.OrdinalIgnoreCase))
+                return false; // 路径正确
+
+            key.SetValue(RunValueName, $"\"{exe}\"");
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     private static void SetAutoStart(bool enable)
     {
         using var key = Registry.CurrentUser.CreateSubKey(RunKeyPath);

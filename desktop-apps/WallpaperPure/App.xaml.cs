@@ -16,12 +16,19 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // 程序被移动后，注册表里的自启路径会失效 —— 启动时顺手修正
+        AutoStart.HealPath();
+
         _window = new MainWindow();
         _window.Show();
         _tray = CreateTrayIcon();
 
         // 3xgcafe Console 管理通道（命名管道 3xgcafe-Wallpaper）
         _ipc = new ToolIpcServer("Wallpaper", HandleIpc);
+
+        // 向正在运行的管理面板登记自己（面板没开就静默跳过）
+        ConsoleRegistrar.Announce("Wallpaper", ("切换图标", "toggle_icons"));
     }
 
     /// <summary>管理面板指令：status / toggle_icons / show_icons / hide_icons / quit。</summary>

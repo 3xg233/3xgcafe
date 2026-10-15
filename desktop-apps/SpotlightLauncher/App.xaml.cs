@@ -69,8 +69,14 @@ public partial class App : System.Windows.Application
                 a => a.Equals("--no-autohide", StringComparison.OrdinalIgnoreCase)))
             _main!.ShowLauncher();
 
-        // 3xgcafe Console 管理通道（命名管道 3xgcafe-SpotlightLauncher）
+        // 3xgcafe Console 管理通道（命名管道 3xgcafe-Spotlight）
         _ipc = new ToolIpcServer("Spotlight", HandleIpc);
+
+        // 向正在运行的管理面板登记自己（面板没开就静默跳过，它下次启动会自行扫描发现）
+        // 注：本工具启动时会按偏好重写自启项（SetAutoStart），因此程序移动后自启路径会自动恢复
+        ConsoleRegistrar.Announce("Spotlight",
+            ("打开", "show"),
+            ("设置", "settings"));
     }
 
     /// <summary>管理面板指令：status / show / settings / quit。</summary>

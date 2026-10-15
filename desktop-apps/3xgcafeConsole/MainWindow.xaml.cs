@@ -35,15 +35,27 @@ public partial class MainWindow : Window
     private readonly List<ToolCard> _cards = new();
     private readonly DispatcherTimer _timer;
     private bool _polling;
+    private RegistryServer? _registry;
 
     public MainWindow()
     {
         InitializeComponent();
 
         _config = ToolConfigStore.Load();
+
+        // 目录整理 / 程序移动后：先校正自启项，再扫描目录补齐卡片
+        int healed = HealAutoStartEntries();
+        int added = ToolConfigStore.ScanAndMerge(_config);
+        if (added > 0)
+            ToolConfigStore.Save(_config);
+
         BuildCards();
 
         PanelAutoStartCheck.IsChecked = IsRunEnabled(PanelRunValue);
+
+        // 监听工具主动注册（第三方工具 / 被移动后重启的工具会连上来报到）
+        _registry = new RegistryServer();
+        _registry.Registered += reg => Dispatcher.BeginInvoke(new Action(() => OnToolRegistered(reg)));
 
         _timer = new DispatcherTimer { Interval = PollInterval };
         _timer.Tick += async (_, _) => await PollAsync();
@@ -52,7 +64,156 @@ public partial class MainWindow : Window
         {
             _timer.Start();
             await PollAsync();
+
+            if (added > 0 || healed > 0)
+            {
+                StatusText.Text = $"已自动识别 {added} 个工具 · 修正 {healed} 条自启路径 · {ToolConfigStore.ConfigPath}";
+            }
         };
+
+        Closed += (_, _) => _registry?.Dispose();
+    }
+
+    // ---------------- 生态接入：扫描 / 注册 / 自愈 ----------------
+
+    /// <summary>
+    /// 收工具主动注册：更新已有卡片指向（位置自愈）或新增卡片。
+    /// 这是「程序被移动」场景的兜底 —— 工具启动时会自报当前位置。
+    /// </summary>
+    private void OnToolRegistered(ToolRegistration reg)
+    {
+        var detected = new DetectedTool
+        {
+            Id = reg.Id,
+            Name = string.IsNullOrWhiteSpace(reg.Name) ? reg.Id : reg.Name,
+            Subtitle = reg.Subtitle,
+            ExePath = reg.ExePath,
+            PipeName = string.IsNullOrWhiteSpace(reg.PipeName) ? Ecosystem.PipePrefix + reg.Id : reg.PipeName,
+            RunValueName = string.IsNullOrWhiteSpace(reg.RunValueName) ? Ecosystem.PipePrefix + reg.Id : reg.RunValueName,
+            Version = reg.Version,
+            BuiltIn = false
+        };
+
+        if (!ToolConfigStore.Merge(_config, detected, reg.Actions))
+            return;
+
+        ToolConfigStore.Save(_config);
+        BuildCards();
+    }
+
+    /// <summary>
+    /// 自启项自愈。程序被移动或目录被整理后，注册表里的自启项会指向旧路径而静默失效，
+    /// 这里在面板启动时统一校正：
+    ///   1. 已启用的工具：路径与控制面板记录的不一致 → 改写为当前位置；
+    ///   2. 指向不存在文件的 <c>3xgcafe-*</c> 条目 → 删除（否则每次开机都会尝试启动一个不存在的文件）；
+    ///   3. 历史旧值名（MiniMonitor / SpotlightLauncher / WallpaperPure / ScreenGuard / 3xgcafeConsole）
+    ///      且文件已不存在 → 删除。
+    /// 返回修正 / 清理的条目数。
+    /// </summary>
+    private int HealAutoStartEntries()
+    {
+        int changed = 0;
+        try
+        {
+            using RegistryKey? key = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: true);
+            if (key == null)
+                return 0;
+
+            // 0) 面板自身的自启项
+            if (key.GetValue(PanelRunValue) is string panelRaw && panelRaw.Length > 0)
+            {
+                string self = Environment.ProcessPath ?? "";
+                if (!string.IsNullOrEmpty(self)
+                    && !string.Equals(panelRaw.Trim('"'), self, StringComparison.OrdinalIgnoreCase))
+                {
+                    key.SetValue(PanelRunValue, $"\"{self}\"");
+                    changed++;
+                }
+            }
+
+            // 1) 校正已知工具的路径
+            foreach (ToolDefinition def in _config.Tools)
+            {
+                string valueName = def.EffectiveRunValueName;
+                if (string.IsNullOrWhiteSpace(valueName))
+                    continue;
+
+                if (key.GetValue(valueName) is not string raw || raw.Length == 0)
+                    continue; // 未启用自启
+
+                string saved = raw.Trim('"');
+                if (string.IsNullOrWhiteSpace(def.ExePath) || !File.Exists(def.ExePath))
+                    continue; // 工具本体都找不到，交给第 2 步清理
+
+                if (!string.Equals(saved, def.ExePath, StringComparison.OrdinalIgnoreCase))
+                {
+                    try
+                    {
+                        key.SetValue(valueName, $"\"{def.ExePath}\"");
+                        changed++;
+                    }
+                    catch
+                    {
+                        // 单个条目写不进去时跳过，继续处理其余工具
+                    }
+                }
+            }
+
+            // 2)(3) 清理失效条目：名字里带 3xgcafe 的，或历史旧值名，只要指向的文件已不存在就删除，
+            // 否则每次开机 Windows 都会尝试启动一个不存在的程序
+            string[] legacyNames = { "MiniMonitor", "SpotlightLauncher", "WallpaperPure", "ScreenGuard", "3xgcafeConsole" };
+
+            foreach (string valueName in key.GetValueNames())
+            {
+                bool managed = valueName.Contains(Ecosystem.ProductPrefix, StringComparison.OrdinalIgnoreCase);
+                bool legacy = Array.Exists(legacyNames,
+                    n => string.Equals(n, valueName, StringComparison.OrdinalIgnoreCase));
+
+                if (!managed && !legacy)
+                    continue;
+
+                if (key.GetValue(valueName) is not string raw || raw.Length == 0)
+                    continue;
+
+                if (!File.Exists(raw.Trim('"')))
+                {
+                    try
+                    {
+                        key.DeleteValue(valueName, throwOnMissingValue: false);
+                        changed++;
+                    }
+                    catch
+                    {
+                        // 单个条目删不掉（被占用 / 权限）时跳过，不影响其余条目
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // 注册表不可写时不影响面板其余功能
+        }
+
+        return changed;
+    }
+
+    /// <summary>手动触发：重新扫描目录，把新增的生态工具补进卡片列表。</summary>
+    private void ScanTools_Click(object sender, RoutedEventArgs e)
+    {
+        int before = _config.Tools.Count;
+        ToolConfigStore.ScanAndMerge(_config);
+        int added = _config.Tools.Count - before;
+
+        ToolConfigStore.Save(_config);
+        BuildCards();
+
+        List<string> dirs = ToolConfigStore.EffectiveScanFolders(_config);
+        MessageBox.Show(
+            added > 0 ? $"新增 {added} 个工具。" : "未发现新的工具。",
+            "扫描目录",
+            MessageBoxButton.OK, MessageBoxImage.Information);
+
+        StatusText.Text = $"扫描目录：{string.Join(" ｜ ", dirs)}";
     }
 
     // ---------------- 卡片构建 ----------------
@@ -542,10 +703,21 @@ public partial class MainWindow : Window
     {
         try
         {
-            if (Directory.Exists(ToolConfigStore.DefaultToolDir))
-                Process.Start(new ProcessStartInfo("explorer.exe", $"\"{ToolConfigStore.DefaultToolDir}\"") { UseShellExecute = true });
+            // 优先打开扫描目录里的第一个有效目录
+            string target = ToolConfigStore.DefaultToolDir;
+            foreach (string d in ToolConfigStore.EffectiveScanFolders(_config))
+            {
+                if (Directory.Exists(d))
+                {
+                    target = d;
+                    break;
+                }
+            }
+
+            if (Directory.Exists(target))
+                Process.Start(new ProcessStartInfo("explorer.exe", $"\"{target}\"") { UseShellExecute = true });
             else
-                MessageBox.Show($"目录不存在：{ToolConfigStore.DefaultToolDir}", "打开目录",
+                MessageBox.Show($"目录不存在：{target}", "打开目录",
                     MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch

@@ -37,6 +37,9 @@ public partial class App : Application
 
         _settings = AppSettings.Load();
 
+        // 程序被移动后，注册表里的自启路径会失效 —— 启动时顺手修正
+        AutoStart.HealPath();
+
         // 未设置密码 → 先强制完成首次设置
         if (!_settings.HasPassword)
         {
@@ -80,6 +83,12 @@ public partial class App : Application
 
         // 3xgcafe Console 管理通道（命名管道 3xgcafe-Guard）
         _ipc = new ToolIpcServer("Guard", HandleIpc);
+
+        // 向正在运行的管理面板登记自己（面板没开就静默跳过，它下次启动会自行扫描发现）
+        ConsoleRegistrar.Announce("Guard",
+            ("立即锁定", "lock"),
+            ("恢复监控", "resume"),
+            ("设置", "settings"));
     }
 
     /// <summary>管理面板指令：status / lock / pause / resume / settings / quit。</summary>

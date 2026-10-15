@@ -12,10 +12,13 @@
 ```
 3xgcafeConsole/
   App.xaml / App.xaml.cs        # 单实例 + 工业风控件样式（ConsoleButton / ConsoleAccentButton）
-  MainWindow.xaml / .cs         # 无边框自绘标题栏 + 卡片宿主 WrapPanel + 底栏
+  MainWindow.xaml / .cs         # 无边框自绘标题栏 + 卡片宿主 WrapPanel + 底栏 + 自检/自愈入口
   AddToolWindow.xaml / .cs      # 添加工具对话框（返回 ToolDefinition）
-  ToolDefinition.cs             # 工具定义模型 + tools.json 读写 + 默认配置
+  ToolDefinition.cs             # 工具定义模型 + tools.json 读写 + 默认配置 + 路径自愈 + 合并扫描结果
+  Ecosystem.cs                  # 生态约定常量 + exe 版本信息探测（ToolProbe）
+  RegistryServer.cs             # 「工具主动注册」服务端（常驻监听 3xgcafe-Console-Registry）
   PipeClient.cs                 # 命名管道客户端（一条请求一条响应）
+  ECOSYSTEM.md                  # 第三方接入规范（对外文档）
   app.manifest / nuget.config / README.md / MAINTENANCE.md
 ```
 
@@ -46,39 +49,75 @@
 | 工具 | 状态 detail | 指令 |
 |---|---|---|
 | MiniMonitor | `CPU x% · 内存 y% · z°C` | `show`、`toggle_topmost`、`quit` |
-| SpotlightLauncher | `索引 N 项 · 剪贴板 M 条` | `show`、`quit` |
+| SpotlightLauncher | `索引 N 项 · 剪贴板 M 条` | `show`、`settings`、`quit` |
 | WallpaperPure | `桌面图标：显示中/已隐藏` | `toggle_icons`、`show_icons`、`hide_icons`、`quit` |
-| ScreenGuard | 保护中倒计时 / 已暂停 / 已锁定 | `lock`、`pause`(minutes)、`resume`、`quit` |
+| ScreenGuard | 保护中倒计时 / 已暂停 / 已锁定 | `lock`、`pause`(minutes)、`resume`、`settings`、`quit` |
 
-## 给新工具接入通道（约 60 行）
+## 生态接入机制（v2.1）
 
-1. 复制任一工具的 `Ipc/ToolIpcServer.cs` 到新工具，改命名空间。
-2. 在 `App.OnStartup` 末尾：
+除「手工添加」外，面板还有两条自动化的接入路径，共同覆盖**程序移动**与**第三方开发**场景。
 
-```csharp
-_ipc = new ToolIpcServer("MyTool", HandleIpc);   // 通道名自动 = 3xgcafe-MyTool
+### 1. 目录扫描（面板 → 工具）
 
-private string HandleIpc(string cmd, IReadOnlyDictionary<string, string> args)
-{
-    switch (cmd)
-    {
-        case "status":
-            return ToolIpc.Response(true, "running", "自定义状态文字",
-                new Dictionary<string, string> { ["字段"] = "值" });
-        case "do_it":
-            Dispatcher.BeginInvoke(new Action(() => 做点什么()));
-            return ToolIpc.Response(true, "running", "已执行", null);
-        case "quit":
-            Dispatcher.BeginInvoke(new Action(ExitApp));
-            return ToolIpc.Response(true, "stopping", "正在退出", null);
-        default:
-            return ToolIpc.Response(false, "error", "未知命令: " + cmd, null);
-    }
-}
+`ToolProbe.Probe(exePath)` 读取 exe 的**文件版本信息**：
+
+- `ProductName` 以 `3xgcafe` 开头 → 判定为生态工具（**这是唯一的生态标识**）
+- Id 派生优先级：文件名 `3xgcafe-<Id>.exe` → `ProductName` 去掉 `3xgcafe` 前缀
+- 副标题取 `FileDescription`，剥掉 `3xgcafe 系列 · ` 前缀
+- 名为 `Console` 的（面板自身）会被排除
+
+`ToolConfigStore.ScanAndMerge(cfg)` 扫描 `EffectiveScanFolders(cfg)`（含一级子目录），
+把识别结果经 `Merge` 并入配置。触发时机：面板启动、点「扫描工具」。
+
+> 工具**不需要正在运行**也能被发现 —— 靠的是 exe 的版本资源，不是 IPC。
+
+### 2. 主动注册（工具 → 面板）
+
+`RegistryServer` 常驻监听 `3xgcafe-Console-Registry`，工具侧用
+`Ipc/ConsoleRegistrar.cs`（四个工具同源复制）在启动时发一行 JSON 自报家门。
+面板收到后调 `Merge`，从而：
+
+- **位置自愈**：工具被移动后从新位置启动 → 卡片 `exePath` 自动指向新路径
+- **元数据补全**：第三方工具的名称 / 副标题 / 快捷指令由工具自己声明，面板无需硬编码
+
+> 注册是**只增不减**的合并：`Merge` 按 `cmd` 去重追加快捷操作，内置工具的显示名不被覆盖。
+
+### 3. 启动自检与修复（`MainWindow.HealAutoStartEntries`）
+
+面板每次启动都会跑一遍，修复「程序移动 / 目录整理」留下的烂摊子：
+
+| 步骤 | 行为 |
+|---|---|
+| 0 | 面板自身自启项路径不对 → 改写为当前路径 |
+| 1 | 在册工具：自启项已启用但路径 ≠ 当前 `exePath` → 改写为当前路径 |
+| 2 | 值名含 `3xgcafe` 的条目，或历史旧值名（`MiniMonitor`/`SpotlightLauncher`/`WallpaperPure`/`ScreenGuard`/`3xgcafeConsole`）：**指向的文件不存在 → 删除** |
+
+配套的 `ToolConfigStore.HealPaths` 在 `Load()` 里修正失效的 `exePath`
+（先按原文件名、再按 `3xgcafe-<Id>.exe` 约定在扫描目录里找）。
+
+> **设计取舍**：这些修复放在面板里而不是各工具里，因为面板是「全集」视角，
+> 能一次修好所有工具；工具侧只保留各自的自启项自愈（`AutoStart.HealPath()`）。
+
+## 给新工具接入（第三方）
+
+**规范见 [ECOSYSTEM.md](ECOSYSTEM.md)** —— 命名约定、状态通道协议、主动注册报文、
+自启与数据目录约定、C# 参考实现、验收自测清单都在那里。
+
+最简路径（只做命名 + 版本信息，零 IPC）：
+
+```xml
+<AssemblyName>3xgcafe-MyTool</AssemblyName>
+<Product>3xgcafe MyTool</Product>
+<Description>3xgcafe 系列 · 一句话说明</Description>
 ```
 
-3. `App.OnExit` 里 `_ipc?.Dispose();`
-4. 面板 `tools.json` 加一条（或界面「添加工具」），`pipeName` = `3xgcafe-MyTool`。
+放进扫描目录即可被面板发现（仅有启停 / 自启，无实时状态）。
+
+要获得完整能力（状态、快捷指令、设置按钮），再补两件事：
+
+1. 复制任一工具的 `Ipc/ToolIpcServer.cs` 到新工具，改命名空间，实现 `status` / `quit`（+ 需要的指令）
+2. 复制 `Ipc/ConsoleRegistrar.cs`，在 `App.OnStartup` 末尾 `ConsoleRegistrar.Announce("MyTool", ("打开","show"));`
+3. 加自启项自愈：`App` 启动时调用 `AutoStart.HealPath()`（见 WallpaperPure / ScreenGuard 的实现）
 
 ## 工具设置按钮（settings 指令）
 
@@ -109,6 +148,16 @@ private string HandleIpc(string cmd, IReadOnlyDictionary<string, string> args)
    工具自己却已自启"的分裂状态；换 `RunValueName` 时确认与工具一致。
 9. **编译**：本机需先 `export APPDATA / ProgramFiles / TEMP / TMP` 等环境变量再 `dotnet publish`
    （否则 restore 报 `path1` 为空），两套产物沿用仓库统一命令。
+10. **`Application.MainWindow` 会遮蔽同名类型**：在 `App` 里写 `MainWindow.HealAutoStartPath()`
+    会被解析成 `this.MainWindow`（类型是 `Window`）→ `CS1061`。**必须写全名**
+    `MiniMonitor.MainWindow.HealAutoStartPath()`。
+11. **注册表批量操作要"单条兜底"**：`GetValueNames()` 返回快照、遍历时删除是安全的，
+    但每条的 `SetValue` / `DeleteValue` 都要各自 `try` —— 一条失败若冒泡到外层 `catch`，
+    会让**后面所有条目都不再处理**（本次排查时就遇到"只修好前两条"的现象）。
+12. **单文件 exe 首次启动要解压**：自包含单文件首次运行需把原生库解压到 `%TEMP%\.net\`，
+    前几秒业务逻辑还没跑完。调试自检逻辑时别启动后立刻读结果，会误判成"没生效"。
+13. **从 bash 启动 GUI 程序会被会话回收**：`./app.exe &` / `( ./app.exe & )` 在命令结束时
+    会被连带终止（自检跑到一半就没了）。要长期运行得用 detached 方式（`Start-Process`）。
 
 ## 命名与隔离（v2.0）
 
@@ -121,7 +170,7 @@ private string HandleIpc(string cmd, IReadOnlyDictionary<string, string> args)
 | 注册表自启值名 | `3xgcafe-Console` |
 | 单实例互斥名 | `Local\3xgcafe-Console_SingleInstance` |
 | 配置目录 | `%APPDATA%\3xgcafe\Console\tools.json` |
-| 便携版默认目录 | `桌面\3xgcafe\Current version\便携版\` |
+| 便携版默认目录 | `桌面\3xgcafe\desktop-apps\便携版\` |
 | 工程目录 / 命名空间 | 保持 `3xgcafeConsole` / `ThreeXGCafeConsole`（仅内部标识，不改） |
 
 > 工具清单里的 `exePath` / `pipeName` / `runValueName` 均按 `3xgcafe-<工具Id>` 约定生成（如 Id 为 `Monitor` → `3xgcafe-Monitor.exe` / `3xgcafe-Monitor`）。
@@ -130,5 +179,5 @@ private string HandleIpc(string cmd, IReadOnlyDictionary<string, string> args)
 
 ## 交付
 
-- 绿色版 `dist-portable/3xgcafe-Console.exe` → 同步到 `桌面\3xgcafe\Current version\便携版\`
+- 绿色版 `dist-portable/3xgcafe-Console.exe` → 同步到 `桌面\3xgcafe\desktop-apps\便携版\`
 - 开发版 `dist/`（framework-dependent，附 DEV_ONLY.txt）
