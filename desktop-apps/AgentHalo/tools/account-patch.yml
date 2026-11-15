@@ -1,0 +1,7 @@
+# 让 headless profile 复用桌面端的 deepseek-account 路由（含已登录的账号凭据）
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: deepseek-account
+    model: deepseek-flash
+    reasoningEffort: high

@@ -16,6 +16,12 @@
 - **位置持久化**：`SettingsStore` 读写 `%APPDATA%\3xgcafe\Wallpaper\settings.json`（WPF 逻辑坐标）。启动时优先恢复保存位置（校验仍在虚拟屏幕内，防分辨率变更后丢失），否则用默认物理像素坐标 `(2300, 1270)` 经 `TransformFromDevice` 转换。
 - **Z 序（v1.1）**：窗口非 Topmost、`ShowActivated=False` + `Focusable=False`——按钮只贴桌面层，不遮挡用户已打开的窗口、不抢焦点。
 - **无热键**：全部交互为左键单击/拖动 + 右键退出，托盘提供"开机自启 / 退出"。
+- **任务栏自动隐藏（v1.5）**：新增 `Native/Taskbar.cs`，走 Shell 的 AppBar 接口
+  `SHAppBarMessage(ABM_GETSTATE / ABM_SETSTATE)`，只切换「自动隐藏」这一个开关 ——
+  等价于 设置 → 个性化 → 任务栏 → 任务栏行为 → 自动隐藏任务栏，
+  **不隐藏任务栏窗口本身**，开始菜单 / 通知区域行为不受影响。
+  托盘菜单加「自动隐藏任务栏」勾选项（初值读 `Taskbar.IsAutoHide()`）；
+  IPC 新增 `toggle_taskbar` / `hide_taskbar` / `show_taskbar`。
 
 ## 命名与隔离（v2.0）
 
@@ -44,6 +50,7 @@ WallpaperPure/
   SettingsStore.cs        # 位置持久化（%APPDATA%\3xgcafe\Wallpaper\settings.json）
   Native/
     NativeMethods.cs      # 图标窗口定位 + ShowWindow + 注册表 HideIcons + 分层动画原语
+    Taskbar.cs            # 任务栏自动隐藏（Shell AppBar 接口 ABM_GETSTATE / ABM_SETSTATE）
     TrayIcon.cs           # 无 WinForms 托盘
     TrayIconHelper.cs     # GDI 图标绘制
   RelayCommand.cs
@@ -82,3 +89,4 @@ dotnet publish -c Release -r win-x64 --self-contained true \
 8. 过渡动画：对 Explorer 图标窗口临时加的 `WS_EX_LAYERED` 样式**必须在动画结束与程序退出两个路径都移除**，否则图标窗口会残留半透明状态；动画中的 alpha 已到 0 后还需 `SW_HIDE`（alpha=0 的窗口仍参与布局/命中）。
 9. `ShowWindow` 若同时需要 P/Invoke 的 `(IntPtr,int)` 与对外 `(IntPtr,bool)` 重载，P/Invoke 版保持 private，否则外部调用会命中 int 版导致 CS0122。
 10. **淡入失效坑（v1.3→v1.4 修复）**：显示路径必须先 `SW_SHOW` 再 `EnableLayered(alpha=0)` 逐帧升 alpha；反过来（先加 layered 置透明再 SW_SHOW）窗口以全透明快照显示，后续 alpha 更新不生效，表现为"无淡入、结束瞬间突然变亮"。淡出（窗口本已可见时加 layered）无此问题。
+11. **AppBar 的 `lParam` 是枚举而非布尔（v1.5）**：`ABS_AUTOHIDE = 0x1` 表示开启自动隐藏，`ABS_ALWAYSONTOP = 0x2` 表示恢复常显 —— **两者是同一个 `lParam` 枚举值**，想关掉自动隐藏必须传 `0x2`，**传 `0` 不会生效**（`0` 只是"无标志"，AUTOHIDE 位仍在）。另：`hWnd` 取 `FindWindowW("Shell_TrayWnd")` 即可，自动隐藏是全局系统设置，操作主任务栏就够，不必枚举次要任务栏。

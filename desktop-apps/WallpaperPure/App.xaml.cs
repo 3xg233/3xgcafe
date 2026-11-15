@@ -28,7 +28,7 @@ public partial class App : Application
         _ipc = new ToolIpcServer("Wallpaper", HandleIpc);
 
         // 向正在运行的管理面板登记自己（面板没开就静默跳过）
-        ConsoleRegistrar.Announce("Wallpaper", ("切换图标", "toggle_icons"));
+        ConsoleRegistrar.Announce("Wallpaper", ("切换图标", "toggle_icons"), ("切换任务栏", "toggle_taskbar"));
     }
 
     /// <summary>管理面板指令：status / toggle_icons / show_icons / hide_icons / quit。</summary>
@@ -59,6 +59,20 @@ public partial class App : Application
                 Dispatcher.BeginInvoke(new Action(() => _window?.IpcSetIconsVisible(false)));
                 return ToolIpc.Response(true, "running", "已隐藏桌面图标", null);
 
+            case "toggle_taskbar":
+            {
+                bool on = Taskbar.Toggle();
+                return ToolIpc.Response(true, "running", on ? "任务栏：自动隐藏" : "任务栏：常显", null);
+            }
+
+            case "hide_taskbar":
+                Taskbar.SetAutoHide(true);
+                return ToolIpc.Response(true, "running", "任务栏：自动隐藏", null);
+
+            case "show_taskbar":
+                Taskbar.SetAutoHide(false);
+                return ToolIpc.Response(true, "running", "任务栏：常显", null);
+
             case "quit":
                 Dispatcher.BeginInvoke(new Action(() => Current.Shutdown()));
                 return ToolIpc.Response(true, "stopping", "正在退出", null);
@@ -87,6 +101,15 @@ public partial class App : Application
             IsChecked = AutoStart.IsEnabled()
         };
         autoStartItem.Click += (_, _) => AutoStart.SetEnabled(autoStartItem.IsChecked);
+
+        // 任务栏自动隐藏：勾选状态按当前系统状态初始化，点击时同样靠 IsChecked 同步
+        var taskbarItem = new MenuItem
+        {
+            Header = "自动隐藏任务栏",
+            IsCheckable = true,
+            IsChecked = Taskbar.IsAutoHide()
+        };
+        taskbarItem.Click += (_, _) => Taskbar.SetAutoHide(taskbarItem.IsChecked);
 
         var tray = new TrayIcon("3xgcafe Wallpaper - 一键隐藏/显示桌面图标", hicon)
         {

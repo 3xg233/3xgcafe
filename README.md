@@ -16,15 +16,22 @@
 
 ## [desktop-apps](desktop-apps/) —— 桌面小工具
 
-五个工具统一命名为 `3xgcafe` 系列：**显示名** `3xgcafe <功能名>`，**可执行文件 / 程序集** `3xgcafe-<功能名>.exe`，当前版本号 **v2.0.0**。
+工具统一命名为 `3xgcafe` 系列：**显示名** `3xgcafe <功能名>`，**可执行文件 / 程序集** `3xgcafe-<功能名>.exe`。
+前五个为内置工具（版本号 **v2.0.0**），最后一个是按[生态接入规范](desktop-apps/3xgcafeConsole/ECOSYSTEM.md)接入的第三方工具。
 
 | 工具 | 可执行文件 | 一句话说明 |
 |------|-----------|-----------|
 | [3xgcafe Monitor](desktop-apps/MiniMonitor/) | `3xgcafe-Monitor.exe` | 桌面悬浮性能监控器：CPU / 内存 / 磁盘 / 温度 / 电池 / 网速 |
 | [3xgcafe Spotlight](desktop-apps/SpotlightLauncher/) | `3xgcafe-Spotlight.exe` | 按热键呼出的聚焦式应用启动器，附带剪贴板历史 |
-| [3xgcafe Wallpaper](desktop-apps/WallpaperPure/) | `3xgcafe-Wallpaper.exe` | 一键隐藏 / 显示桌面图标的悬浮小胶囊 |
+| [3xgcafe Wallpaper](desktop-apps/WallpaperPure/) | `3xgcafe-Wallpaper.exe` | 一键隐藏 / 显示桌面图标与任务栏的小胶囊 |
 | [3xgcafe Guard](desktop-apps/ScreenGuard/) | `3xgcafe-Guard.exe` | 离开电脑后自动锁定屏幕，需密码解锁 |
-| [3xgcafe Console](desktop-apps/3xgcafeConsole/) | `3xgcafe-Console.exe` | 统一管理面板：查看状态、启停其余四个工具 |
+| [3xgcafe Console](desktop-apps/3xgcafeConsole/) | `3xgcafe-Console.exe` | 统一管理面板：查看状态、启停全部工具 |
+| [3xgcafe Agent](desktop-apps/AgentHalo/) | `3xgcafe-Agent.exe` | **第三方**：DSH 会话光环，把 DeepSeek Harness 的运行状态做成悬浮仪表 |
+
+> **3xgcafe Agent** 是按[生态接入规范](desktop-apps/3xgcafeConsole/ECOSYSTEM.md)接入的**第三方工具**，
+> 由 [desktop-apps/AgentHalo/](desktop-apps/AgentHalo/) 自行维护。
+> 技术栈为 .NET Framework 4.8（exe 仅约 110 KB，依赖 Windows 自带运行时，不依赖 .NET 9）。
+> 管理面板会自动发现并纳管它，无需任何手工配置 —— 这正是生态机制的一次真实验证。
 
 ### 3xgcafe Monitor
 
@@ -82,6 +89,7 @@
 ### 桌面工具的通用约定
 
 - **运行方式**：便携版（绿色单文件）**无需安装 .NET 运行时**，双击即用；框架依赖版需 .NET 9 桌面运行时
+  （第三方工具 Agent 例外：依赖系统自带的 .NET Framework 4.8，同样免安装）
 - **数据目录**：`%APPDATA%\3xgcafe\<功能名>\`（Monitor / Spotlight / Wallpaper / Guard / Console）
 - **开机自启**：写入当前用户注册表 `HKCU\...\Run\3xgcafe-<功能名>`，可在各工具菜单或 Console 面板中勾选
 - **互不干扰**：各工具的进程名、单实例互斥量、自启值名、数据目录、IPC 通道均独立

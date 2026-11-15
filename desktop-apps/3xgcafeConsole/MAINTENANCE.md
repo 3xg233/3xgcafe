@@ -50,7 +50,7 @@
 |---|---|---|
 | MiniMonitor | `CPU x% · 内存 y% · z°C` | `show`、`toggle_topmost`、`quit` |
 | SpotlightLauncher | `索引 N 项 · 剪贴板 M 条` | `show`、`settings`、`quit` |
-| WallpaperPure | `桌面图标：显示中/已隐藏` | `toggle_icons`、`show_icons`、`hide_icons`、`quit` |
+| WallpaperPure | `桌面图标：显示中/已隐藏 · 任务栏：自动隐藏/常显` | `toggle_icons`、`show_icons`、`hide_icons`、`toggle_taskbar`、`hide_taskbar`、`show_taskbar`、`quit` |
 | ScreenGuard | 保护中倒计时 / 已暂停 / 已锁定 | `lock`、`pause`(minutes)、`resume`、`settings`、`quit` |
 
 ## 生态接入机制（v2.1）
