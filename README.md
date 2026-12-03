@@ -16,20 +16,31 @@
 
 ## [desktop-apps](desktop-apps/) —— 桌面小工具
 
-工具统一命名为 `3xgcafe` 系列：**显示名** `3xgcafe <功能名>`，**可执行文件 / 程序集** `3xgcafe-<功能名>.exe`。
-前五个为内置工具（版本号 **v2.0.0**），最后一个是按[生态接入规范](desktop-apps/3xgcafeConsole/ECOSYSTEM.md)接入的第三方工具。
+本目录含**两套并存**的实现，详见 [desktop-apps/README.md](desktop-apps/README.md)：
+
+| 子目录 | 是什么 | 版本 | 可执行文件 |
+|---|---|---|---|
+| [`Legacy/`](desktop-apps/Legacy/) | **通用版** —— 开源主线，标准外观 | v2.0.0 | `3xgcafe-<功能名>.exe` |
+| [`Endfield/`](desktop-apps/Endfield/) | **特供版** —— 适配个人桌面外观的定制版 | v2.1.0 | `3xgcafe-<功能名>-Endfield.exe` |
+
+两版的进程名、IPC 通道、开机自启注册表值名、数据目录**全部隔离**，可同时安装共存。
+下表列出的是**通用版**；特供版功能一致、外观不同。
+
+工具统一命名为 `3xgcafe` 系列：**显示名** `3xgcafe <功能名>`。前五个为内置工具，
+最后一个是按[生态接入规范](desktop-apps/Legacy/3xgcafeConsole/ECOSYSTEM.md)接入的第三方工具。
 
 | 工具 | 可执行文件 | 一句话说明 |
 |------|-----------|-----------|
-| [3xgcafe Monitor](desktop-apps/MiniMonitor/) | `3xgcafe-Monitor.exe` | 桌面悬浮性能监控器：CPU / 内存 / 磁盘 / 温度 / 电池 / 网速 |
-| [3xgcafe Spotlight](desktop-apps/SpotlightLauncher/) | `3xgcafe-Spotlight.exe` | 按热键呼出的聚焦式应用启动器，附带剪贴板历史 |
-| [3xgcafe Wallpaper](desktop-apps/WallpaperPure/) | `3xgcafe-Wallpaper.exe` | 一键隐藏 / 显示桌面图标与任务栏的小胶囊 |
-| [3xgcafe Guard](desktop-apps/ScreenGuard/) | `3xgcafe-Guard.exe` | 离开电脑后自动锁定屏幕，需密码解锁 |
-| [3xgcafe Console](desktop-apps/3xgcafeConsole/) | `3xgcafe-Console.exe` | 统一管理面板：查看状态、启停全部工具 |
-| [3xgcafe Agent](desktop-apps/AgentHalo/) | `3xgcafe-Agent.exe` | **第三方**：DSH 会话光环，把 DeepSeek Harness 的运行状态做成悬浮仪表 |
+<!-- 特供版：desktop-apps/Endfield/<工具>-Endfield/ -->
+| [3xgcafe Monitor](desktop-apps/Legacy/MiniMonitor/) | `3xgcafe-Monitor.exe` | 桌面悬浮性能监控器：CPU / 内存 / 磁盘 / 温度 / 电池 / 网速 |
+| [3xgcafe Spotlight](desktop-apps/Legacy/SpotlightLauncher/) | `3xgcafe-Spotlight.exe` | 按热键呼出的聚焦式应用启动器，附带剪贴板历史 |
+| [3xgcafe Wallpaper](desktop-apps/Legacy/WallpaperPure/) | `3xgcafe-Wallpaper.exe` | 一键隐藏 / 显示桌面图标与任务栏的小胶囊 |
+| [3xgcafe Guard](desktop-apps/Legacy/ScreenGuard/) | `3xgcafe-Guard.exe` | 离开电脑后自动锁定屏幕，需密码解锁 |
+| [3xgcafe Console](desktop-apps/Legacy/3xgcafeConsole/) | `3xgcafe-Console.exe` | 统一管理面板：查看状态、启停全部工具 |
+| [3xgcafe Agent](desktop-apps/Legacy/AgentHalo/) | `3xgcafe-Agent.exe` | **第三方**：DSH 会话光环，把 DeepSeek Harness 的运行状态做成悬浮仪表 |
 
-> **3xgcafe Agent** 是按[生态接入规范](desktop-apps/3xgcafeConsole/ECOSYSTEM.md)接入的**第三方工具**，
-> 由 [desktop-apps/AgentHalo/](desktop-apps/AgentHalo/) 自行维护。
+> **3xgcafe Agent** 是按[生态接入规范](desktop-apps/Legacy/3xgcafeConsole/ECOSYSTEM.md)接入的**第三方工具**，
+> 由 [desktop-apps/Legacy/AgentHalo/](desktop-apps/Legacy/AgentHalo/) 自行维护。
 > 技术栈为 .NET Framework 4.8（exe 仅约 110 KB，依赖 Windows 自带运行时，不依赖 .NET 9）。
 > 管理面板会自动发现并纳管它，无需任何手工配置 —— 这正是生态机制的一次真实验证。
 
@@ -40,7 +51,7 @@
 - 全局热键 `Ctrl+Alt+M` 显隐窗口；支持**点击穿透**、**五档窗口透明度**、**指标逐项勾选**（窗口高度自适应）
 - GPU0 / GPU1 顺序固定（DXGI 枚举物理显卡），磁盘盘符自动检测，多屏与不同 DPI 下自动校验位置
 - 左键按住拖动摆放；右击出菜单；常在托盘
-- 说明：[README](desktop-apps/MiniMonitor/README.md) ｜ 维护手册：[MAINTENANCE](desktop-apps/MiniMonitor/MAINTENANCE.md)
+- 说明：[README](desktop-apps/Legacy/MiniMonitor/README.md) ｜ 维护手册：[MAINTENANCE](desktop-apps/Legacy/MiniMonitor/MAINTENANCE.md)
 
 ### 3xgcafe Spotlight
 
@@ -49,7 +60,7 @@
 - 索引范围：开始菜单、UWP / 商店应用、桌面快捷方式、Program Files、Steam 库、Epic 清单；可**手动添加扫描路径**（「+ 路径」对话框或从资源管理器拖入）
 - **剪贴板历史**：窗口内按 `Alt` 切换「软件 / 剪贴板」模式，支持文本与图片，模糊搜索、按时间回溯
 - 标题行可拖动窗口，位置自动记忆（`window.json`）；失活自动隐藏，拖拽文件期间豁免
-- 说明：[README](desktop-apps/SpotlightLauncher/README.md) ｜ 维护手册：[MAINTENANCE](desktop-apps/SpotlightLauncher/MAINTENANCE.md)
+- 说明：[README](desktop-apps/Legacy/SpotlightLauncher/README.md) ｜ 维护手册：[MAINTENANCE](desktop-apps/Legacy/SpotlightLauncher/MAINTENANCE.md)
 
 ### 3xgcafe Wallpaper
 
@@ -58,7 +69,7 @@
 - **灰色** = 图标显示中，**荧光黄** = 已隐藏；切换带 150 ms 淡入淡出过渡
 - 原地单击切换，按住拖动摆放（位置自动记忆），按钮不置顶、不抢焦点
 - 隐藏状态在重启电脑 / 重启资源管理器后依然保持；兼容 Wallpaper Engine 等壁纸软件
-- 说明：[README](desktop-apps/WallpaperPure/README.md) ｜ 维护手册：[MAINTENANCE](desktop-apps/WallpaperPure/MAINTENANCE.md)
+- 说明：[README](desktop-apps/Legacy/WallpaperPure/README.md) ｜ 维护手册：[MAINTENANCE](desktop-apps/Legacy/WallpaperPure/MAINTENANCE.md)
 
 ### 3xgcafe Guard
 
@@ -69,7 +80,7 @@
 - 密码经 PBKDF2-SHA256 加盐哈希存储；连续输错 3 次开始递增冷却（最长 60 秒）
 - **系统睡眠 / 息屏时自动解除防护**，避免唤醒后锁屏界面挡住 Windows 的登录界面；亮屏后防护恢复并重新计时
 - 托盘「临时关闭监控」可选 15 / 30 / 60 / 120 分钟，到点自动恢复
-- 说明：[README](desktop-apps/ScreenGuard/README.md) ｜ 维护手册：[MAINTENANCE](desktop-apps/ScreenGuard/MAINTENANCE.md)
+- 说明：[README](desktop-apps/Legacy/ScreenGuard/README.md) ｜ 维护手册：[MAINTENANCE](desktop-apps/Legacy/ScreenGuard/MAINTENANCE.md)
 
 ### 3xgcafe Console
 
@@ -82,9 +93,9 @@
 - **自动发现**：启动时扫描目录，自动识别 3xgcafe 生态工具并补卡片；也可随时点「扫描工具」
 - **自我修复**：程序被移动 / 目录被整理后，自动校正卡片路径与开机自启路径，并清理失效的残留自启项
 - **生态接入**：生态工具启动时会主动向面板登记自己，第三方工具无需手工配置即可接入
-  （接入规范见 **[ECOSYSTEM.md](desktop-apps/3xgcafeConsole/ECOSYSTEM.md)**）
+  （接入规范见 **[ECOSYSTEM.md](desktop-apps/Legacy/3xgcafeConsole/ECOSYSTEM.md)**）
 - **手工扩展**：底部「添加工具」可把任意 exe 纳入管理，无需改代码（配置见 `%APPDATA%\3xgcafe\Console\tools.json`）
-- 说明：[README](desktop-apps/3xgcafeConsole/README.md) ｜ 维护手册：[MAINTENANCE](desktop-apps/3xgcafeConsole/MAINTENANCE.md)
+- 说明：[README](desktop-apps/Legacy/3xgcafeConsole/README.md) ｜ 维护手册：[MAINTENANCE](desktop-apps/Legacy/3xgcafeConsole/MAINTENANCE.md)
 
 ### 桌面工具的通用约定
 
@@ -126,7 +137,7 @@
 
 ## [legacy](legacy/) —— 历史归档
 
-[3xgcafe Console](desktop-apps/3xgcafeConsole/) 统一管理面板**建立之前**的版本线，用于与之后引入控制面板的版本相区分，**不再更新**。按形态分为两个子目录：
+[3xgcafe Console](desktop-apps/Legacy/3xgcafeConsole/) 统一管理面板**建立之前**的版本线，用于与之后引入控制面板的版本相区分，**不再更新**。按形态分为两个子目录：
 
 - **[legacy/desktop/](legacy/desktop/)** —— MiniMonitor、SpotlightLauncher、WallpaperPure（其中前两者已并入 [HydrargyrumLe](https://github.com/HydrargyrumLe) 的改良版），各目录含源码与 `便携版/`
 - **[legacy/web/](legacy/web/)** —— lyrics（V1.2 Developer Beta 时期的版本）
